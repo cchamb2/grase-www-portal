@@ -1,13 +1,17 @@
 Source: grase-www-portal
-Section: unknown
-Priority: extra
-Maintainer: Tim White <tim@grasehotspot.org>
-Build-Depends: debhelper (>= 7)
-Standards-Version: 3.8.3
-Homepage: <insert the upstream URL, if relevant>
+Section: web
+Priority: optional
+Maintainer: Charles <charles@localhost>
+Build-Depends: debhelper-compat (= 13), dh-apache2, php-cli, php-mysql, php-xml, php-curl
+Standards-Version: 4.6.2
+Homepage: https://grasehotspot.org/
+Rules-Requires-Root: no
 
 Package: grase-www-portal
 Architecture: all
-Depends: ${misc:Depends}
-Description: <insert up to 60 chars description>
- <insert long description, indented with spaces>
+Depends: ${misc:Depends}, apache2, libapache2-mod-php, php-mysql, php-mbstring, php-xml, php-curl, mariadb-client | default-mysql-client, freeradius-mysql
+Recommends: mariadb-server
+Suggests: squid, coova-chilli
+Description: Grase Hotspot Captive Portal (Web Interface)
+ Grase provides a complete hotspot management system.
+ This package contains the web portal and administration interface.

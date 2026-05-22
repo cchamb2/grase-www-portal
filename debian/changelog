@@ -1,3 +1,12 @@
+grase-www-portal (4.0.1) unstable; urgency=medium
+
+  * Modernize packaging for Debian 13/14 (Forky)
+  * Update debian/control to use debhelper-compat (=13)
+  * Update Standards-Version to 4.6.2
+  * Set Rules-Requires-Root: no
+
+ -- Charles <charles@localhost>  Fri, 22 May 2026 20:00:00 +0000
+
 grase-www-portal (4.0.0) UNRELEASED; urgency=medium
 
   [ Tim White ]
