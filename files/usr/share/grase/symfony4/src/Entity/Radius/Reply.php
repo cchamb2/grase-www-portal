@@ -22,34 +22,34 @@ class Reply
      * @ORM\Id
      * @ORM\GeneratedValue(strategy="AUTO")
      */
-    private $id;
+    private ?int $id = null;
 
     /**
      * @ORM\ManyToOne(targetEntity="User", inversedBy="radiusReply")
      * @ORM\JoinColumn(name="UserName", referencedColumnName="username", nullable=false)
      */
-    private $user;
+    private ?User $user = null;
 
     /**
      * @var string
      *
      * @ORM\Column(name="Attribute", type="string", length=64)
      */
-    private $attribute;
+    private ?string $attribute = null;
 
     /**
      * @var string
      *
      * @ORM\Column(name="op", type="string", length=2)
      */
-    private $op = ':=';
+    private ?string $op = ':=';
 
     /**
      * @var string
      *
      * @ORM\Column(name="Value", type="string", length=255)
      */
-    private $value;
+    private ?string $value = null;
 
     /**
      * Get id

@@ -13,7 +13,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Security\Core\Encoder\UserPasswordEncoderInterface;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -33,8 +33,8 @@ class DemoDataCommand extends Command
     /** @var SettingsUtils */
     private $settingsUtils;
 
-    /** @var UserPasswordEncoderInterface */
-    private $encoder;
+    /** @var UserPasswordHasherInterface */
+    private $passwordHasher;
 
     /** @var array Array of prepared userQueries for us to execute */
     private $renameUserQueries = [];
@@ -45,16 +45,16 @@ class DemoDataCommand extends Command
      * @param TranslatorInterface          $translator
      * @param EntityManagerInterface       $entityManager
      * @param SettingsUtils                $settingsUtils
-     * @param UserPasswordEncoderInterface $encoder
+     * @param UserPasswordHasherInterface  $passwordHasher
      */
-    public function __construct(TranslatorInterface $translator, EntityManagerInterface $entityManager, SettingsUtils $settingsUtils, UserPasswordEncoderInterface $encoder)
+    public function __construct(TranslatorInterface $translator, EntityManagerInterface $entityManager, SettingsUtils $settingsUtils, UserPasswordHasherInterface $passwordHasher)
     {
         parent::__construct();
         $this->translator = $translator;
         $this->entityManager = $entityManager;
         $this->settingsUtils = $settingsUtils;
+        $this->passwordHasher = $passwordHasher;
         $this->setDescription('Cleans up the data for use in demos');
-        $this->encoder = $encoder;
     }
 
     /**
@@ -136,10 +136,10 @@ class DemoDataCommand extends Command
 
         $mtotacctMacUsers = $db->query(
             'SELECT DISTINCT UserName from mtotacct WHERE UserName LIKE \'__-__-__-__-__-__\''
-        )->fetchAll();
+        )->fetchAllAssociative();
 
         $db->beginTransaction();
-        $db->query('SET FOREIGN_KEY_CHECKS=0');
+        $db->executeStatement('SET FOREIGN_KEY_CHECKS=0');
 
         foreach (array_column($mtotacctMacUsers, 'UserName') as $mac) {
             if (substr($mac, 0, 2) === 'XX') {
@@ -163,27 +163,30 @@ class DemoDataCommand extends Command
         $autoCreateGroup = $this->entityManager->getRepository(Group::class)->findOneBy(
             ['name' => $this->settingsUtils->getSettingValue(Setting::AUTO_CREATE_GROUP)]
         );
-        foreach ($autoCreateGroup->getUsergroups() as $userGroupMapping) {
-            $oldUsername = $userGroupMapping->getUser()->getUsername();
-            if (strlen($oldUsername) === 10) {
-                continue;
+        if ($autoCreateGroup) {
+            foreach ($autoCreateGroup->getUsergroups() as $userGroupMapping) {
+                $oldUsername = $userGroupMapping->getUser()->getUsername();
+                if (strlen($oldUsername) === 10) {
+                    continue;
+                }
+                // Just need to make it unique
+                $newUsername = substr(hash('adler32', $oldUsername), 2, 6)
+                    . substr(hash('crc32', $oldUsername), 4, 4);
+                $this->renameUser($output, $oldUsername, $newUsername);
             }
-            // Just need to make it unique
-            $newUsername = substr(hash('adler32', $oldUsername), 2, 6)
-                . substr(hash('crc32', $oldUsername), 4, 4);
-            $this->renameUser($output, $oldUsername, $newUsername);
         }
 
-        $db->query('SET FOREIGN_KEY_CHECKS=1');
+        $db->executeStatement('SET FOREIGN_KEY_CHECKS=1');
         $db->commit();
 
         // Truncate the adminlog to protect the innocent
-        $db->query('TRUNCATE adminlog');
+        $db->executeStatement('TRUNCATE adminlog');
 
         // Create a new guest user for the demo
         $guestUser = new RadminUser();
         $guestUser->setUsername('guest');
-        $guestUser->setPassword($this->encoder->encodePassword($user, 'guest'));
+        $hashedPassword = $this->passwordHasher->hashPassword($guestUser, 'guest');
+        $guestUser->setPassword($hashedPassword);
         $this->entityManager->persist($guestUser);
         $this->entityManager->flush();
 

@@ -2,6 +2,7 @@
 
 namespace App\Entity\Radius;
 
+use Doctrine\Common\Collections\Collection;
 use App\Util\DateIntervalEnhanced;
 use DateTime;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -24,14 +25,14 @@ class User
      *
      * @Groups({"user_get"})
      */
-    private $username;
+    private ?string $username = null;
 
     /**
      * @ORM\Column(type="string", nullable=true)
      *
      * @Groups({"user_get"})
      */
-    private $comment;
+    private ?string $comment = null;
 
     /**
      * @ORM\OneToMany(targetEntity="Check", mappedBy="user", fetch="EAGER")
@@ -223,7 +224,7 @@ class User
     public function getExpiry()
     {
         if ($this->getExpiryCheck()) {
-            return new \DateTime($this->getExpiryCheck()->getValue());
+            return new DateTime($this->getExpiryCheck()->getValue());
         }
 
         return null;
@@ -288,7 +289,7 @@ class User
     /**
      * Get all the Radius Check Entries
      *
-     * @return Check[]
+     * @return Collection<int, Check>
      */
     public function getRadiuscheck()
     {
@@ -322,7 +323,7 @@ class User
     /**
      * Get all the Radius Reply Entries
      *
-     * @return Reply[]
+     * @return Collection<int, Reply>
      */
     public function getRadiusReply()
     {
@@ -398,7 +399,7 @@ class User
     /**
      * Get userGroups
      *
-     * @return \Doctrine\Common\Collections\Collection
+     * @return Collection<int, UserGroup>
      */
     public function getUserGroups()
     {
@@ -484,7 +485,7 @@ class User
     /**
      * Get radiusAccounting
      *
-     * @return \Doctrine\Common\Collections\Collection
+     * @return Collection<int, Radacct>
      */
     public function getRadiusAccounting()
     {

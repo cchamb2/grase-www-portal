@@ -2,6 +2,7 @@
 
 namespace App\Entity\Radius;
 
+use DateTimeInterface;
 use DateTime;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -20,69 +21,69 @@ class AccountingMonthly
      * @ORM\Id
      * @ORM\GeneratedValue(strategy="IDENTITY")
      */
-    private $id;
+    private ?string $id = null;
 
     /**
      * @ORM\ManyToOne(targetEntity="User")
      * @ORM\JoinColumn(name="UserName", referencedColumnName="username")
      */
-    private $user;
+    private ?User $user = null;
 
     /**
      * @var string
      *
      * @ORM\Column(name="NASIPAddress", type="string", length=15, nullable=false)
      */
-    private $nasIpAddress;
+    private string $nasIpAddress;
 
     /**
      * @var int
      *
      * @ORM\Column(name="ConnTotDuration", type="integer", nullable=false)
      */
-    private $totalDuration;
+    private int $totalDuration;
 
     /**
      * @var int
      *
      * @ORM\Column(name="ConnMaxDuration", type="integer", nullable=false)
      */
-    private $maxDuration;
+    private int $maxDuration;
 
     /**
      * @var int
      *
      * @ORM\Column(name="ConnMinDuration", type="integer", nullable=false)
      */
-    private $minDuration;
+    private int $minDuration;
 
     /**
      * @var int
      *
      * @ORM\Column(name="InputOctets", type="bigint", nullable=false)
      */
-    private $inputOctets;
+    private string $inputOctets;
 
     /**
      * @var int
      *
      * @ORM\Column(name="OutputOctets", type="bigint", nullable=false)
      */
-    private $outputOctets;
+    private string $outputOctets;
 
     /**
      * @var DateTime
      *
      * @ORM\Column(name="AcctDate", type="date", nullable=false)
      */
-    private $month;
+    private DateTimeInterface $month;
 
     /**
      * @var int
      *
      * @ORM\Column(name="ConnNum", type="integer", nullable=false)
      */
-    private $numberOfConnections;
+    private int $numberOfConnections;
 
     /**
      * @return int

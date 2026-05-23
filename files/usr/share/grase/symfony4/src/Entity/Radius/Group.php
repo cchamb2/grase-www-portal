@@ -2,6 +2,10 @@
 
 namespace App\Entity\Radius;
 
+use DateTimeInterface;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use DateTime;
 use App\Validator\Constraints as GraseAssert;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Annotation\Groups;
@@ -21,7 +25,7 @@ class Group
      * @ORM\Id
      * @ORM\GeneratedValue(strategy="AUTO")
      */
-    private $id;
+    private ?int $id = null;
 
     /**
      * @var string
@@ -30,7 +34,7 @@ class Group
      *
      * @Groups({"user_get"})
      */
-    private $name;
+    private ?string $name = null;
 
     /**
      * @var string
@@ -41,7 +45,7 @@ class Group
      *
      * @Groups({"user_get"})
      */
-    private $expiry;
+    private ?string $expiry = null;
 
     /**
      * @var string
@@ -52,7 +56,7 @@ class Group
      *
      * @Groups({"user_get"})
      */
-    private $expireAfter;
+    private ?string $expireAfter = null;
 
     /**
      * @var int
@@ -61,7 +65,7 @@ class Group
      *
      * @Groups({"user_get"})
      */
-    private $maxOctets;
+    private ?int $maxOctets = null;
 
     /**
      * @var int
@@ -70,7 +74,7 @@ class Group
      *
      * @Groups({"user_get"})
      */
-    private $maxSeconds;
+    private ?int $maxSeconds = null;
 
     /**
      * @var string
@@ -79,7 +83,7 @@ class Group
      *
      * @Groups({"user_get"})
      */
-    private $comment;
+    private ?string $comment = null;
 
     /**
      * @var string
@@ -87,7 +91,7 @@ class Group
      * @ORM\Column(name="lastUpdated", type="datetime")
      * @ORM\Version
      */
-    private $lastUpdated;
+    private ?DateTimeInterface $lastUpdated;
 
     /**
      * @ORM\OneToMany(targetEntity="UserGroup", mappedBy="group", fetch="EAGER")
@@ -133,17 +137,17 @@ class Group
      */
     public function __construct()
     {
-        $this->userGroups = new \Doctrine\Common\Collections\ArrayCollection();
+        $this->userGroups = new ArrayCollection();
     }
 
     /**
      * Add userGroups
      *
-     * @param \App\Entity\Radius\UserGroup $userGroups
+     * @param UserGroup $userGroups
      *
      * @return Group
      */
-    public function addUsergroup(\App\Entity\Radius\UserGroup $userGroups)
+    public function addUsergroup(UserGroup $userGroups)
     {
         $this->userGroups[] = $userGroups;
 
@@ -153,9 +157,9 @@ class Group
     /**
      * Remove userGroups
      *
-     * @param \App\Entity\Radius\UserGroup $userGroups
+     * @param UserGroup $userGroups
      */
-    public function removeUsergroup(\App\Entity\Radius\UserGroup $userGroups)
+    public function removeUsergroup(UserGroup $userGroups)
     {
         $this->userGroups->removeElement($userGroups);
     }
@@ -163,7 +167,7 @@ class Group
     /**
      * Get userGroups
      *
-     * @return UserGroup[]|\Doctrine\Common\Collections\Collection
+     * @return Collection<int, UserGroup>
      */
     public function getUsergroups()
     {
@@ -293,7 +297,7 @@ class Group
     /**
      * Set lastUpdated
      *
-     * @param \DateTime $lastUpdated
+     * @param DateTime $lastUpdated
      *
      * @return Group
      */
@@ -307,7 +311,7 @@ class Group
     /**
      * Get lastUpdated
      *
-     * @return \DateTime
+     * @return DateTime
      */
     public function getLastUpdated()
     {

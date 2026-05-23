@@ -20,13 +20,13 @@ class UserGroup
      * @ORM\Id
      * @ORM\GeneratedValue(strategy="IDENTITY")
      */
-    private $id;
+    private ?int $id = null;
 
     /**
      * @ORM\ManyToOne(targetEntity="User", inversedBy="userGroups")
      * @ORM\JoinColumn(name="UserName", referencedColumnName="username")
      */
-    private $user;
+    private ?User $user = null;
 
     /**
      * @var string
@@ -36,14 +36,14 @@ class UserGroup
      *
      * @Groups({"user_get"})
      */
-    private $group;
+    private ?Group $group = null;
 
     /**
      * @ORM\Column(type="integer")
      *
      * @Groups({"user_get"})
      */
-    private $priority = 1;
+    private ?int $priority = 1;
 
     /**
      * Set priority
@@ -72,11 +72,11 @@ class UserGroup
     /**
      * Set user
      *
-     * @param \App\Entity\Radius\User $user
+     * @param User $user
      *
      * @return UserGroup
      */
-    public function setUser(\App\Entity\Radius\User $user)
+    public function setUser(User $user)
     {
         $this->user = $user;
 
@@ -86,7 +86,7 @@ class UserGroup
     /**
      * Get user
      *
-     * @return \App\Entity\Radius\User
+     * @return User
      */
     public function getUser()
     {
@@ -96,11 +96,11 @@ class UserGroup
     /**
      * Set group
      *
-     * @param \App\Entity\Radius\Group $group
+     * @param Group $group
      *
      * @return UserGroup
      */
-    public function setGroup(\App\Entity\Radius\Group $group)
+    public function setGroup(Group $group)
     {
         $this->group = $group;
 
@@ -110,7 +110,7 @@ class UserGroup
     /**
      * Get group
      *
-     * @return \App\Entity\Radius\Group
+     * @return Group
      */
     public function getGroup()
     {

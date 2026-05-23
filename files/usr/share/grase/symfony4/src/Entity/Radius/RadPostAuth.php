@@ -2,6 +2,8 @@
 
 namespace App\Entity\Radius;
 
+use DateTimeInterface;
+use DateTime;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
@@ -19,7 +21,7 @@ class RadPostAuth
      * @ORM\Id
      * @ORM\GeneratedValue(strategy="IDENTITY")
      */
-    private $id;
+    private int $id;
 
     /**
      * Reference to the user, however we can't FK this due to it containing data that may not have
@@ -29,7 +31,7 @@ class RadPostAuth
      *
      * @ORM\Column(name="username", type="string", length=64, nullable=false)
      */
-    private $username;
+    private string $username;
 
     /**
      * The password used for logging in
@@ -40,7 +42,7 @@ class RadPostAuth
      *
      * @ORM\Column(name="pass", type="string", length=64, nullable=false)
      */
-    private $password;
+    private string $password;
 
     /**
      * This is the reply message sent back, e.g. Access-Accept, Access-Reject
@@ -49,14 +51,14 @@ class RadPostAuth
      *
      * @ORM\Column(name="reply", type="string", length=32, nullable=false)
      */
-    private $reply;
+    private string $reply;
 
     /**
-     * @var \DateTime
+     * @var DateTime
      *
      * @ORM\Column(name="authdate", type="datetime", nullable=false)
      */
-    private $authDate;
+    private DateTimeInterface $authDate;
 
     /**
      * The service login type, normally Framed-User, Administrative-User or Login-User
@@ -65,7 +67,7 @@ class RadPostAuth
      *
      * @ORM\Column(name="ServiceType", type="string", length=32, nullable=true)
      */
-    private $serviceType;
+    private ?string $serviceType = null;
 
     /**
      * The client IP address
@@ -74,7 +76,7 @@ class RadPostAuth
      *
      * @ORM\Column(name="FramedIPAddress", type="string", length=15, nullable=true)
      */
-    private $framedIpAddress;
+    private ?string $framedIpAddress = null;
     /**
      * MAC address of the client logging in
      *
@@ -82,7 +84,7 @@ class RadPostAuth
      *
      * @ORM\Column(name="CallingStationId", type="string", length=50, nullable=true)
      */
-    private $callingStationId = 'NULL';
+    private ?string $callingStationId = 'NULL';
 
     /**
      * @return string
@@ -101,9 +103,9 @@ class RadPostAuth
     }
 
     /**
-     * @return \DateTime
+     * @return DateTime
      */
-    public function getAuthDate(): \DateTime
+    public function getAuthDate(): DateTime
     {
         return $this->authDate;
     }

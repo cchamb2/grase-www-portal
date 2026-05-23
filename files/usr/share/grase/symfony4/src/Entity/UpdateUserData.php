@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use DateTime;
 use App\Entity\Radius\Check;
 use App\Entity\Radius\Group;
 use App\Entity\Radius\Reply;
@@ -49,7 +50,7 @@ class UpdateUserData
     public $timeLimit = ['timeLimitDropdown' => 'inherit', 'timeLimitCustom' => null];
 
     /**
-     * @var \DateTime|null
+     * @var DateTime|null
      */
     public $expiry;
 

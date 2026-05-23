@@ -2,6 +2,9 @@
 
 namespace App\Entity\Radius;
 
+use DateTimeInterface;
+use DateTime;
+use Exception;
 use App\Util\DateIntervalEnhanced;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -31,174 +34,174 @@ class Radacct
      * @ORM\Id
      * @ORM\GeneratedValue(strategy="IDENTITY")
      */
-    private $radacctid;
+    private ?string $radacctid = null;
 
     /**
      * @var string
      *
      * @ORM\Column(name="AcctSessionId", type="string", length=32, nullable=false)
      */
-    private $acctsessionid;
+    private string $acctsessionid;
 
     /**
      * @var string
      *
      * @ORM\Column(name="AcctUniqueId", type="string", length=32, nullable=true)
      */
-    private $acctuniqueid;
+    private ?string $acctuniqueid = null;
 
     /**
      * @ORM\ManyToOne(targetEntity="User", inversedBy="radiusAccounting")
      * @ORM\JoinColumn(name="UserName", referencedColumnName="username")
      */
-    private $user;
+    private ?User $user = null;
 
     /**
      * @var string
      *
      * @ORM\Column(name="Groupname", type="string", length=64, nullable=false)
      */
-    private $groupname;
+    private string $groupname;
 
     /**
      * @var string
      *
      * @ORM\Column(name="Realm", type="string", length=64, nullable=true)
      */
-    private $realm;
+    private ?string $realm = null;
 
     /**
      * @var string
      *
      * @ORM\Column(name="NASIPAddress", type="string", length=15, nullable=false)
      */
-    private $nasipaddress;
+    private string $nasipaddress;
 
     /**
      * @var string
      *
      * @ORM\Column(name="NASPortId", type="string", length=32, nullable=true)
      */
-    private $nasportid;
+    private ?string $nasportid = null;
 
     /**
      * @var string
      *
      * @ORM\Column(name="NASPortType", type="string", length=32, nullable=true)
      */
-    private $nasporttype;
+    private ?string $nasporttype = null;
 
     /**
-     * @var \DateTime
+     * @var DateTime
      *
      * @ORM\Column(name="AcctStartTime", type="datetime", nullable=true)
      */
-    private $acctstarttime;
+    private ?DateTimeInterface $acctstarttime = null;
 
     /**
-     * @var \DateTime
+     * @var DateTime
      *
      * @ORM\Column(name="acctupdatetime", type="datetime", nullable=true)
      */
-    private $acctUpdateTime;
+    private ?DateTimeInterface $acctUpdateTime = null;
 
     /**
-     * @var \DateTime
+     * @var DateTime
      *
      * @ORM\Column(name="AcctStopTime", type="datetime", nullable=true)
      */
-    private $acctstoptime;
+    private ?DateTimeInterface $acctstoptime = null;
 
     /**
-     * @var \DateTime
+     * @var DateTime
      *
      * @ORM\Column(name="acctinterval", type="integer", length=12, nullable=true)
      */
-    private $acctInterval;
+    private ?int $acctInterval = null;
 
     /**
      * @var int
      *
      * @ORM\Column(name="AcctSessionTime", type="integer", nullable=true)
      */
-    private $acctsessiontime;
+    private ?int $acctsessiontime = null;
 
     /**
      * @var string
      *
      * @ORM\Column(name="AcctAuthentic", type="string", length=32, nullable=true)
      */
-    private $acctauthentic;
+    private ?string $acctauthentic = null;
 
     /**
      * @var string
      *
      * @ORM\Column(name="ConnectInfo_start", type="string", length=50, nullable=true)
      */
-    private $connectinfoStart;
+    private ?string $connectinfoStart = null;
 
     /**
      * @var string
      *
      * @ORM\Column(name="ConnectInfo_stop", type="string", length=50, nullable=true)
      */
-    private $connectinfoStop;
+    private ?string $connectinfoStop = null;
 
     /**
      * @var int
      *
      * @ORM\Column(name="AcctInputOctets", type="bigint", nullable=true)
      */
-    private $acctinputoctets;
+    private ?string $acctinputoctets = null;
 
     /**
      * @var int
      *
      * @ORM\Column(name="AcctOutputOctets", type="bigint", nullable=true)
      */
-    private $acctoutputoctets;
+    private ?string $acctoutputoctets = null;
 
     /**
      * @var string
      *
      * @ORM\Column(name="CalledStationId", type="string", length=50, nullable=false)
      */
-    private $calledstationid;
+    private string $calledstationid;
 
     /**
      * @var string
      *
      * @ORM\Column(name="CallingStationId", type="string", length=50, nullable=false)
      */
-    private $callingstationid;
+    private string $callingstationid;
 
     /**
      * @var string
      *
      * @ORM\Column(name="AcctTerminateCause", type="string", length=32, nullable=false)
      */
-    private $acctterminatecause;
+    private string $acctterminatecause;
 
     /**
      * @var string
      *
      * @ORM\Column(name="ServiceType", type="string", length=32, nullable=true)
      */
-    private $servicetype;
+    private ?string $servicetype = null;
 
     /**
      * @var string
      *
      * @ORM\Column(name="FramedProtocol", type="string", length=32, nullable=true)
      */
-    private $framedprotocol;
+    private ?string $framedprotocol = null;
 
     /**
      * @var string
      *
      * @ORM\Column(name="FramedIPAddress", type="string", length=15, nullable=false)
      */
-    private $framedipaddress;
+    private string $framedipaddress;
 
     /**
      * Get radacctid
@@ -381,7 +384,7 @@ class Radacct
     /**
      * Set acctstarttime
      *
-     * @param \DateTime $acctstarttime
+     * @param DateTime $acctstarttime
      *
      * @return Radacct
      */
@@ -395,7 +398,7 @@ class Radacct
     /**
      * Get acctstarttime
      *
-     * @return \DateTime
+     * @return DateTime
      */
     public function getAcctstarttime()
     {
@@ -405,7 +408,7 @@ class Radacct
     /**
      * Set acctstoptime
      *
-     * @param \DateTime $acctstoptime
+     * @param DateTime $acctstoptime
      *
      * @return Radacct
      */
@@ -419,7 +422,7 @@ class Radacct
     /**
      * Get acctstoptime
      *
-     * @return \DateTime
+     * @return DateTime
      */
     public function getAcctstoptime()
     {
@@ -455,7 +458,7 @@ class Radacct
      *
      * @return string
      *
-     * @throws \Exception
+     * @throws Exception
      */
     public function getDisplayAccountSessionTime()
     {
@@ -742,11 +745,11 @@ class Radacct
     /**
      * Set user
      *
-     * @param \App\Entity\Radius\User $user
+     * @param User $user
      *
      * @return Radacct
      */
-    public function setUser(\App\Entity\Radius\User $user = null)
+    public function setUser(User $user = null)
     {
         $this->user = $user;
 
@@ -756,7 +759,7 @@ class Radacct
     /**
      * Get user
      *
-     * @return \App\Entity\Radius\User
+     * @return User
      */
     public function getUser()
     {

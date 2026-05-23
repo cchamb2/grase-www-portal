@@ -2,6 +2,8 @@
 
 namespace App\Entity;
 
+use DateTimeInterface;
+use DateTime;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
@@ -18,17 +20,17 @@ class AuditLog
      * @ORM\Column(type="integer")
      * @ORM\GeneratedValue(strategy="AUTO")
      */
-    private $id;
+    private ?int $id = null;
 
     /**
      * @ORM\Column(name="message", type="text")
      */
-    private $message;
+    private ?string $message = null;
 
     /**
      * @ORM\Column(name="username", type="string", length=255, nullable=true)
      */
-    private $username;
+    private ?string $username = null;
 
     /**
      * @ORM\Column(name="context", type="array")
@@ -38,12 +40,12 @@ class AuditLog
     /**
      * @ORM\Column(name="level", type="smallint")
      */
-    private $level;
+    private ?int $level = null;
 
     /**
      * @ORM\Column(name="level_name", type="string", length=50)
      */
-    private $levelName;
+    private ?string $levelName = null;
 
     /**
      * @ORM\Column(name="extra", type="array")
@@ -53,14 +55,14 @@ class AuditLog
     /**
      * @ORM\Column(name="created_at", type="datetime")
      */
-    private $createdAt;
+    private ?DateTimeInterface $createdAt = null;
 
     /**
      * @ORM\PrePersist
      */
     public function onPrePersist()
     {
-        $this->createdAt = $this->createdAt ?? new \DateTime();
+        $this->createdAt = $this->createdAt ?? new DateTime();
     }
 
     /**
@@ -172,19 +174,19 @@ class AuditLog
     }
 
     /**
-     * @return \DateTimeInterface|null
+     * @return DateTimeInterface|null
      */
-    public function getCreatedAt(): ?\DateTimeInterface
+    public function getCreatedAt(): ?DateTimeInterface
     {
         return $this->createdAt;
     }
 
     /**
-     * @param \DateTimeInterface $createdAt
+     * @param DateTimeInterface $createdAt
      *
      * @return $this
      */
-    public function setCreatedAt(\DateTimeInterface $createdAt): self
+    public function setCreatedAt(DateTimeInterface $createdAt): self
     {
         $this->createdAt = $createdAt;
 

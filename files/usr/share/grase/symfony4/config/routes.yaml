@@ -1,3 +1,7 @@
-#index:
-#    path: /
-#    controller: App\Controller\DefaultController::index
+test_home:
+    path: /
+    controller: App\Controller\TestController::index
+
+login_test:
+    path: /login
+    controller: App\Controller\SecurityController::loginAction

@@ -1,0 +1,43 @@
+security:
+    providers:
+        in_memory: { memory: ~ }
+        radmin_db:
+            entity:
+                class: App\Entity\Radmin\User
+                property: username
+
+    password_hashers:
+        sha1salted:
+            id: sha1salted_encoder
+        App\Entity\Radmin\User:
+            algorithm: auto
+            migrate_from:
+                - sha1salted
+
+    role_hierarchy:
+        ROLE_USER: [ROLE_CREATE, ROLE_REPORTS]
+        ROLE_ADMIN: ROLE_USER
+        ROLE_SUPERADMIN: [ROLE_USER, ROLE_ADMIN, ROLE_ALLOWED_TO_SWITCH]
+
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            security: false
+
+        main:
+            lazy: true
+            provider: radmin_db
+            form_login:
+                login_path: login
+                check_path: login
+            logout:
+                path: _grase_logout
+                target: grase_radmin_homepage
+
+    access_control:
+        - { path: ^/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/uam$, roles: PUBLIC_ACCESS }
+        - { path: ^/uam/toslogin$, roles: PUBLIC_ACCESS }
+        - { path: ^/groups, roles: ROLE_ADMIN }
+        - { path: ^/$, roles: ROLE_USER }
+        - { path: ^/, roles: ROLE_SUPERADMIN }

@@ -2,6 +2,7 @@
 
 namespace App\Entity\Radius;
 
+use Doctrine\ORM\Query\QueryException;
 use Doctrine\ORM\EntityRepository;
 use Doctrine\ORM\Query\Expr\Join;
 
@@ -151,7 +152,7 @@ class UserRepository extends EntityRepository
      *
      * @return array
      *
-     * @throws \Doctrine\ORM\Query\QueryException
+     * @throws QueryException
      */
     private function getAllAccountingSums()
     {

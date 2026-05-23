@@ -27,34 +27,34 @@ class Check
      * @ORM\Id
      * @ORM\GeneratedValue(strategy="AUTO")
      */
-    private $id;
+    private ?int $id = null;
 
     /**
      * @ORM\ManyToOne(targetEntity="User", inversedBy="radiusCheck")
      * @ORM\JoinColumn(name="UserName", referencedColumnName="username", nullable=false)
      */
-    private $user;
+    private ?User $user = null;
 
     /**
      * @var string
      *
      * @ORM\Column(name="Attribute", type="string", length=64)
      */
-    private $attribute;
+    private ?string $attribute = null;
 
     /**
      * @var string
      *
      * @ORM\Column(name="op", type="string", length=2)
      */
-    private $op = ':=';
+    private ?string $op = ':=';
 
     /**
      * @var string
      *
      * @ORM\Column(name="Value", type="string", length=255)
      */
-    private $value;
+    private ?string $value = null;
 
     /**
      * Get id
@@ -141,11 +141,11 @@ class Check
     /**
      * Set user
      *
-     * @param \App\Entity\Radius\User $user
+     * @param User $user
      *
      * @return Check
      */
-    public function setUser(\App\Entity\Radius\User $user = null)
+    public function setUser(User $user = null)
     {
         $this->user = $user;
 
@@ -155,7 +155,7 @@ class Check
     /**
      * Get user
      *
-     * @return \App\Entity\Radius\User
+     * @return User
      */
     public function getUser()
     {

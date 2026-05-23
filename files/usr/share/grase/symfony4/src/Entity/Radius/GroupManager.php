@@ -2,6 +2,7 @@
 
 namespace App\Entity\Radius;
 
+use Doctrine\ORM\OptimisticLockException;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityRepository;
@@ -55,10 +56,10 @@ class GroupManager
     }
 
     /**
-     * @param \App\Entity\Radius\Group $group
+     * @param Group $group
      *
      * @throws \Doctrine\ORM\ORMException
-     * @throws \Doctrine\ORM\OptimisticLockException
+     * @throws OptimisticLockException
      */
     public function saveGroup(Group $group)
     {
