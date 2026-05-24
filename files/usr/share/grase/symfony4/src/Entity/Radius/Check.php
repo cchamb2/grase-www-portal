@@ -3,14 +3,10 @@
 namespace App\Entity\Radius;
 
 use Doctrine\ORM\Mapping as ORM;
-use Doctrine\ORM\Mapping\Index;
 
-/**
- * Check
- *
- * @ORM\Table(name="radcheck", indexes={@Index(name="userattribute", columns={"UserName", "Attribute", "op"})})
- * @ORM\Entity(repositoryClass="App\Entity\Radius\CheckRepository")
- */
+#[ORM\Table(name: 'radcheck')]
+#[ORM\Index(columns: ['UserName', 'Attribute', 'op'], name: 'userattribute_check')]
+#[ORM\Entity(repositoryClass: 'App\Entity\Radius\CheckRepository')]
 class Check
 {
     public const GRASE_EXPIRE_AFTER = 'GRASE-ExpireAfter';
@@ -20,145 +16,31 @@ class Check
     public const AUTH_TYPE = 'Auth-Type';
     public const AUTH_TYPE_VALUE_REJECT = 'Reject';
 
-    /**
-     * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     * @ORM\Id
-     * @ORM\GeneratedValue(strategy="AUTO")
-     */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     private ?int $id = null;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User", inversedBy="radiusCheck")
-     * @ORM\JoinColumn(name="UserName", referencedColumnName="username", nullable=false)
-     */
+    #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'radiusCheck')]
+    #[ORM\JoinColumn(name: 'UserName', referencedColumnName: 'username', nullable: false)]
     private ?User $user = null;
 
-    /**
-     * @var string
-     *
-     * @ORM\Column(name="Attribute", type="string", length=64)
-     */
+    #[ORM\Column(name: 'Attribute', type: 'string', length: 64)]
     private ?string $attribute = null;
 
-    /**
-     * @var string
-     *
-     * @ORM\Column(name="op", type="string", length=2)
-     */
+    #[ORM\Column(name: 'op', type: 'string', length: 2)]
     private ?string $op = ':=';
 
-    /**
-     * @var string
-     *
-     * @ORM\Column(name="Value", type="string", length=255)
-     */
+    #[ORM\Column(name: 'Value', type: 'string', length: 255)]
     private ?string $value = null;
 
-    /**
-     * Get id
-     *
-     * @return int
-     */
-    public function getId()
-    {
-        return $this->id;
-    }
-
-    /**
-     * Set attribute
-     *
-     * @param string $attribute
-     *
-     * @return Check
-     */
-    public function setAttribute($attribute)
-    {
-        $this->attribute = $attribute;
-
-        return $this;
-    }
-
-    /**
-     * Get attribute
-     *
-     * @return string
-     */
-    public function getAttribute()
-    {
-        return $this->attribute;
-    }
-
-    /**
-     * Set op
-     *
-     * @param string $op
-     *
-     * @return Check
-     */
-    public function setOp($op)
-    {
-        $this->op = $op;
-
-        return $this;
-    }
-
-    /**
-     * Get op
-     *
-     * @return string
-     */
-    public function getOp()
-    {
-        return $this->op;
-    }
-
-    /**
-     * Set value
-     *
-     * @param string $value
-     *
-     * @return Check
-     */
-    public function setValue($value)
-    {
-        $this->value = $value;
-
-        return $this;
-    }
-
-    /**
-     * Get value
-     *
-     * @return string
-     */
-    public function getValue()
-    {
-        return $this->value;
-    }
-
-    /**
-     * Set user
-     *
-     * @param User $user
-     *
-     * @return Check
-     */
-    public function setUser(User $user = null)
-    {
-        $this->user = $user;
-
-        return $this;
-    }
-
-    /**
-     * Get user
-     *
-     * @return User
-     */
-    public function getUser()
-    {
-        return $this->user;
-    }
+    public function getId(): ?int { return $this->id; }
+    public function setAttribute(?string $attribute): self { $this->attribute = $attribute; return $this; }
+    public function getAttribute(): ?string { return $this->attribute; }
+    public function setOp(?string $op): self { $this->op = $op; return $this; }
+    public function getOp(): ?string { return $this->op; }
+    public function setValue(?string $value): self { $this->value = $value; return $this; }
+    public function getValue(): ?string { return $this->value; }
+    public function setUser(?User $user): self { $this->user = $user; return $this; }
+    public function getUser(): ?User { return $this->user; }
 }

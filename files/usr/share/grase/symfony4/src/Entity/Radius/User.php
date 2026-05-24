@@ -2,78 +2,48 @@
 
 namespace App\Entity\Radius;
 
-use Doctrine\Common\Collections\Collection;
-use App\Util\DateIntervalEnhanced;
-use DateTime;
 use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Annotation\Groups;
+use DateTime;
+use DateInterval;
 
-/**
- * User
- *
- * @ORM\Table(name="users")
- * @ORM\Entity(repositoryClass="App\Entity\Radius\UserRepository")
- */
+#[ORM\Table(name: 'users')]
+#[ORM\Entity(repositoryClass: 'App\Entity\Radius\UserRepository')]
 class User
 {
     public const RADIUS_CONFIG_USER = 'CoovaChilli';
-    /**
-     * @ORM\Column(type="string", length=64)
-     * @ORM\Id
-     *
-     * @Groups({"user_get"})
-     */
+
+    #[ORM\Column(type: 'string', length: 64)]
+    #[ORM\Id]
+    #[Groups(['user_get'])]
     private ?string $username = null;
 
-    /**
-     * @ORM\Column(type="string", nullable=true)
-     *
-     * @Groups({"user_get"})
-     */
+    #[ORM\Column(type: 'string', nullable: true)]
+    #[Groups(['user_get'])]
     private ?string $comment = null;
 
-    /**
-     * @ORM\OneToMany(targetEntity="Check", mappedBy="user", fetch="EAGER")
-     *
-     * @var Check[]
-     */
-    private $radiusCheck;
+    #[ORM\OneToMany(targetEntity: Check::class, mappedBy: 'user', fetch: 'EAGER')]
+    private Collection $radiusCheck;
 
-    /**
-     * @ORM\OneToMany(targetEntity="Reply", mappedBy="user", fetch="EAGER")
-     *
-     * @var Reply[]
-     */
-    private $radiusReply;
+    #[ORM\OneToMany(targetEntity: Reply::class, mappedBy: 'user', fetch: 'EAGER')]
+    private Collection $radiusReply;
 
-    /**
-     * @ORM\OneToMany(targetEntity="UserGroup", mappedBy="user", fetch="EAGER", cascade={"persist", "remove"})
-     *
-     * @Groups({"user_get"})
-     */
-    private $userGroups;
+    #[ORM\OneToMany(targetEntity: UserGroup::class, mappedBy: 'user', fetch: 'EAGER', cascade: ['persist', 'remove'])]
+    #[Groups(['user_get'])]
+    private Collection $userGroups;
 
-    /**
-     * @ORM\OneToMany(targetEntity="Radacct", mappedBy="user", fetch="LAZY")
-     */
-    private $radiusAccounting;
+    #[ORM\OneToMany(targetEntity: Radacct::class, mappedBy: 'user', fetch: 'LAZY')]
+    private Collection $radiusAccounting;
 
-    /**
-     * Private variables for internal use
-     */
-    /** @var DateIntervalEnhanced */
-    private $currentSessionTime = null;
-    private $currentDataUsage = null;
-    private $currentDataUsageIn = null;
-    private $currentDataUsageOut = null;
-    /** @var DateTime */
-    private $lastLogout = null;
+    private ?DateInterval $currentSessionTime = null;
+    private ?int $currentDataUsage = null;
+    private ?int $currentDataUsageIn = null;
+    private ?int $currentDataUsageOut = null;
+    private ?DateTime $lastLogout = null;
 
-    /**
-     * User constructor.
-     */
     public function __construct()
     {
         $this->radiusCheck = new ArrayCollection();
@@ -82,501 +52,268 @@ class User
         $this->radiusAccounting = new ArrayCollection();
     }
 
-    /**
-     * @return string
-     */
-    public function getUsername()
+    public function getUsername(): ?string
     {
         return $this->username;
     }
 
-    /**
-     * Set username
-     *
-     * @param string $username
-     *
-     * @return User
-     */
-    public function setUsername($username)
+    public function setUsername(string $username): self
     {
         $this->username = $username;
-
         return $this;
     }
 
-    /**
-     * @Groups({"user_get"})
-     *
-     * @return string|null
-     */
-    public function getPassword()
+    #[Groups(['user_get'])]
+    public function getPassword(): ?string
     {
-        if ($this->getPasswordCheck()) {
-            return $this->getPasswordCheck()->getValue();
-        }
-
-        return null;
+        $check = $this->getPasswordCheck();
+        return $check ? $check->getValue() : null;
     }
 
-    /**
-     * @return Check
-     */
-    public function getPasswordCheck()
+    public function getPasswordCheck(): ?Check
     {
         $criteria = Criteria::create()->where(Criteria::expr()->eq('attribute', 'Cleartext-Password'));
-
-        return $this->getRadiuscheck()->matching($criteria)->first();
+        return $this->radiusCheck->matching($criteria)->first() ?: null;
     }
 
-    /**
-     * Get the users time limit in a somewhat formatted way (good for displaying)
-     *
-     * @Groups({"user_get"})
-     *
-     * @return string
-     */
-    public function getTimeLimit()
+    #[Groups(['user_get'])]
+    public function getTimeLimit(): string
     {
-        if ($this->getTimeLimitCheck()) {
-            $timeLimit = new DateIntervalEnhanced('PT' . $this->getTimeLimitCheck()->getValue() . 'S');
-
-            return $timeLimit->recalculate()->format('%H:%I:%S');
+        $check = $this->getTimeLimitCheck();
+        if ($check) {
+            $seconds = (int) $check->getValue();
+            $interval = new DateInterval("PT{$seconds}S");
+            return $interval->format('%H:%I:%S');
         }
-
         return '∞';
     }
 
-    /**
-     * @return Check
-     */
-    public function getTimeLimitCheck()
+    public function getTimeLimitCheck(): ?Check
     {
         $criteria = Criteria::create()->where(Criteria::expr()->eq('attribute', 'Max-All-Session'));
-
-        return $this->getRadiuscheck()->matching($criteria)->first();
+        return $this->radiusCheck->matching($criteria)->first() ?: null;
     }
 
-    /**
-     * Get the users time limit in Minutes, needed for editing users
-     *
-     * @return float|int
-     */
-    public function getTimeLimitMinutes()
+    public function getTimeLimitMinutes(): float|int
     {
-        return $this->getTimeLimitSeconds() / 60;
+        $seconds = $this->getTimeLimitSeconds();
+        return $seconds ? $seconds / 60 : 0;
     }
 
-    /**
-     * Get the users Time limit as seconds or null if there is no limit
-     *
-     * @return string|null
-     */
-    public function getTimeLimitSeconds()
+    public function getTimeLimitSeconds(): ?string
     {
-        if ($this->getTimeLimitCheck()) {
-            return $this->getTimeLimitCheck()->getValue();
-        }
-
-        return null;
+        $check = $this->getTimeLimitCheck();
+        return $check ? $check->getValue() : null;
     }
 
-    /**
-     * Get the users data limit as a mebibyte value, needed when editing users
-     *
-     * @return float|int|null
-     */
-    public function getDataLimitMebibyte()
+    public function getDataLimitMebibyte(): ?float
     {
-        return null !== $this->getDataLimit() ? $this->getDataLimit() / 1024 / 1024 : null;
+        $bytes = $this->getDataLimit();
+        return $bytes ? $bytes / 1024 / 1024 : null;
     }
 
-    /**
-     * Get the users Data limit as it's raw bytes value
-     *
-     * @Groups({"user_get"})
-     *
-     * @return string | null
-     */
-    public function getDataLimit()
+    #[Groups(['user_get'])]
+    public function getDataLimit(): ?string
     {
-        if ($this->getDataLimitCheck()) {
-            return $this->getDataLimitCheck()->getValue();
-        }
-
-        return null;
+        $check = $this->getDataLimitCheck();
+        return $check ? $check->getValue() : null;
     }
 
-    /**
-     * @return Check
-     */
-    public function getDataLimitCheck()
+    public function getDataLimitCheck(): ?Check
     {
         $criteria = Criteria::create()->where(Criteria::expr()->eq('attribute', 'Max-Octets'));
-
-        return $this->getRadiuscheck()->matching($criteria)->first();
+        return $this->radiusCheck->matching($criteria)->first() ?: null;
     }
 
-    /**
-     * @Groups({"user_get"})
-     *
-     * @return DateTime|null
-     */
-    public function getExpiry()
+    #[Groups(['user_get'])]
+    public function getExpiry(): ?DateTime
     {
-        if ($this->getExpiryCheck()) {
-            return new DateTime($this->getExpiryCheck()->getValue());
-        }
-
-        return null;
+        $check = $this->getExpiryCheck();
+        return $check ? new DateTime($check->getValue()) : null;
     }
 
-    /**
-     * @return Check
-     */
-    public function getExpiryCheck()
+    public function getExpiryCheck(): ?Check
     {
         $criteria = Criteria::create()->where(Criteria::expr()->eq('attribute', 'Expiration'));
-
-        return $this->getRadiuscheck()->matching($criteria)->first();
+        return $this->radiusCheck->matching($criteria)->first() ?: null;
     }
 
-    /**
-     * @return Check
-     */
-    public function getExpireAfterCheck()
+    public function getExpireAfterCheck(): ?Check
     {
         $criteria = Criteria::create()->where(Criteria::expr()->eq('attribute', Check::GRASE_EXPIRE_AFTER));
-
-        return $this->getRadiuscheck()->matching($criteria)->first();
+        return $this->radiusCheck->matching($criteria)->first() ?: null;
     }
 
-    /**
-     * @return string|null
-     */
-    public function getExpireAfter()
+    public function getExpireAfter(): ?string
     {
-        if ($this->getExpireAfterCheck()) {
-            return $this->getExpireAfterCheck()->getValue();
-        }
-
-        return null;
+        $check = $this->getExpireAfterCheck();
+        return $check ? $check->getValue() : null;
     }
 
-    /**
-     * Add radiuscheck
-     *
-     * @param Check $radiuscheck
-     *
-     * @return User
-     */
-    public function addRadiuscheck(Check $radiuscheck)
+    public function addRadiuscheck(Check $radiuscheck): self
     {
         $this->radiusCheck[] = $radiuscheck;
-
         return $this;
     }
 
-    /**
-     * Remove radiuscheck
-     *
-     * @param Check $radiuscheck
-     */
-    public function removeRadiuscheck(Check $radiuscheck)
+    public function removeRadiuscheck(Check $radiuscheck): void
     {
         $this->radiusCheck->removeElement($radiuscheck);
     }
 
-    /**
-     * Get all the Radius Check Entries
-     *
-     * @return Collection<int, Check>
-     */
-    public function getRadiuscheck()
+    public function getRadiuscheck(): Collection
     {
         return $this->radiusCheck;
     }
 
-    /**
-     * Add radius reply
-     *
-     * @param Reply $radiusReply
-     *
-     * @return User
-     */
-    public function addRadiusReply(Reply $radiusReply)
+    public function addRadiusReply(Reply $radiusReply): self
     {
         $this->radiusReply[] = $radiusReply;
-
         return $this;
     }
 
-    /**
-     * Remove radius reply
-     *
-     * @param Reply $radiusReply
-     */
-    public function removeRadiusReply(Reply $radiusReply)
+    public function removeRadiusReply(Reply $radiusReply): void
     {
         $this->radiusReply->removeElement($radiusReply);
     }
 
-    /**
-     * Get all the Radius Reply Entries
-     *
-     * @return Collection<int, Reply>
-     */
-    public function getRadiusReply()
+    public function getRadiusReply(): Collection
     {
         return $this->radiusReply;
     }
 
-    /**
-     * @return string
-     */
-    public function getComment()
+    public function getComment(): ?string
     {
         return $this->comment;
     }
 
-    /**
-     * @param string $comment
-     */
-    public function setComment($comment)
+    public function setComment(?string $comment): void
     {
         $this->comment = $comment;
     }
 
-    /**
-     * Add userGroups
-     *
-     * @param UserGroup $userGroups
-     *
-     * @return User
-     */
-    public function addUserGroup(UserGroup $userGroups)
+    public function addUserGroup(UserGroup $userGroup): self
     {
-        $this->userGroups[] = $userGroups;
-
+        $this->userGroups[] = $userGroup;
         return $this;
     }
 
-    /**
-     * Remove userGroups
-     *
-     * @param UserGroup $userGroups
-     */
-    public function removeUserGroup(UserGroup $userGroups)
+    public function removeUserGroup(UserGroup $userGroup): void
     {
-        $this->userGroups->removeElement($userGroups);
+        $this->userGroups->removeElement($userGroup);
     }
 
-    /**
-     * This shouldn't be needed as it's another object we can handle outside of here
-     *
-     * @param Group $group
-     */
-    /*public function setPrimaryGroup(Group $group)
-    {
-        /** @var UserGroup $primaryUserGroup *//*
-        $primaryUserGroup = $this->getUserGroups()->first();
-        $primaryUserGroup->setGroup($group);
-    }*/
-
-    /**
-     * @return string of all user group names
-     */
-    public function getAllUserGroupsNames()
+    public function getAllUserGroupsNames(): string
     {
         $groupnames = [];
-        /** @var UserGroup $usergroup */
         foreach ($this->getUserGroups() as $usergroup) {
             $groupnames[] = $usergroup->getGroup()->getName();
         }
-
         return implode(',', $groupnames);
     }
 
-    /**
-     * Get userGroups
-     *
-     * @return Collection<int, UserGroup>
-     */
-    public function getUserGroups()
+    public function getUserGroups(): Collection
     {
         return $this->userGroups;
     }
 
-    /**
-     * Get primary group name
-     *
-     * @return string
-     */
-    public function getPrimaryGroupName()
+    public function getPrimaryGroupName(): string
     {
-        /** @var UserGroup $primaryGroup */
-        $primaryGroup = $this->getUserGroups()->first();
-
-        return $primaryGroup->getGroup()->getName();
+        $primary = $this->getUserGroups()->first();
+        return $primary ? $primary->getGroup()->getName() : '';
     }
 
-    /**
-     * @return Group|null
-     */
-    public function getPrimaryGroup()
+    public function getPrimaryGroup(): ?Group
     {
         $primaryUserGroup = $this->getPrimaryUserGroup();
-
         return $primaryUserGroup ? $primaryUserGroup->getGroup() : null;
     }
 
-    /**
-     * @return UserGroup|null
-     */
-    public function getPrimaryUserGroup()
+    public function getPrimaryUserGroup(): ?UserGroup
     {
-        return $this->getUserGroups()->first() ?? null;
+        return $this->getUserGroups()->first() ?: null;
     }
 
-    /**
-     * Add radiusAccounting
-     *
-     * @param Radacct $radiusAccounting
-     *
-     * @return User
-     */
-    public function addRadiusAccounting(Radacct $radiusAccounting)
+    public function addRadiusAccounting(Radacct $radiusAccounting): self
     {
         $this->radiusAccounting[] = $radiusAccounting;
-
         return $this;
     }
 
-    /**
-     * Remove radiusAccounting
-     *
-     * @param Radacct $radiusAccounting
-     */
-    public function removeRadiusAccounting(Radacct $radiusAccounting)
+    public function removeRadiusAccounting(Radacct $radiusAccounting): void
     {
         $this->radiusAccounting->removeElement($radiusAccounting);
     }
 
-    /**
-     * @Groups({"user_get_2"})
-     *
-     * @return string
-     */
-    public function getTotalSessionTime()
+    #[Groups(['user_get_2'])]
+    public function getTotalSessionTime(): string
     {
         if ($this->currentSessionTime === null) {
             $sum = 0;
-            /** @var Radacct $radactt */
             foreach ($this->getRadiusAccounting() as $radactt) {
                 $sum += $radactt->getAcctsessiontime();
             }
-
-            $this->currentSessionTime = new DateIntervalEnhanced('PT' . $sum . 'S');
+            $this->currentSessionTime = new DateInterval("PT{$sum}S");
         }
-
-        // TODO Is the formatting of this best left to a view?
-        return $this->currentSessionTime->recalculate()->format('%H:%I:%S');
+        return $this->currentSessionTime->format('%H:%I:%S');
     }
 
-    /**
-     * Get radiusAccounting
-     *
-     * @return Collection<int, Radacct>
-     */
-    public function getRadiusAccounting()
+    public function getRadiusAccounting(): Collection
     {
         return $this->radiusAccounting;
     }
 
-    /**
-     * @Groups({"user_get_2"})
-     *
-     * @return int
-     */
-    public function getDataUsageTotal()
+    #[Groups(['user_get_2'])]
+    public function getDataUsageTotal(): int
     {
         if ($this->currentDataUsage === null) {
-            /** @var Radacct $radactt */
+            $this->currentDataUsageOut = 0;
+            $this->currentDataUsageIn = 0;
             foreach ($this->getRadiusAccounting() as $radactt) {
                 $this->currentDataUsageOut += $radactt->getAcctoutputoctets();
                 $this->currentDataUsageIn += $radactt->getAcctinputoctets();
             }
-
             $this->currentDataUsage = $this->currentDataUsageIn + $this->currentDataUsageOut;
         }
-
         return $this->currentDataUsage;
     }
 
-    /**
-     * @param array $data
-     */
-    public function hydrateRadiusAccountingData($data)
+    public function hydrateRadiusAccountingData(array $data): void
     {
         $this->currentDataUsageIn = $data['currentAcctInputOctets'];
         $this->currentDataUsageOut = $data['currentAcctOutputOctets'];
-        $this->currentSessionTime = new DateIntervalEnhanced('PT' . $data['currentAcctSessionTime'] . 'S');
+        $seconds = (int) $data['currentAcctSessionTime'];
+        $this->currentSessionTime = new DateInterval("PT{$seconds}S");
         $this->currentDataUsage = $this->currentDataUsageIn + $this->currentDataUsageOut;
-        $this->lastLogout = $data['lastLogout'] ? new DateTime($data['lastLogout']) : null;
+        $this->lastLogout = isset($data['lastLogout']) && $data['lastLogout'] ? new DateTime($data['lastLogout']) : null;
     }
 
-    /**
-     * @return DateTime
-     */
-    public function getLastLogout()
+    public function getLastLogout(): ?DateTime
     {
         return $this->lastLogout;
     }
 
-    /**
-     * Get Lock RadCheck
-     *
-     * @return Check
-     */
-    public function getLockCheck()
+    public function getLockCheck(): ?Check
     {
         $criteria = Criteria::create()->where(Criteria::expr()->eq('attribute', Check::AUTH_TYPE));
-
-        return $this->getRadiuscheck()->matching($criteria)->first();
+        return $this->radiusCheck->matching($criteria)->first() ?: null;
     }
 
-    /**
-     * Check if user is locked (prevented from logging in)
-     *
-     * @return bool
-     */
-    public function isLocked()
+    public function isLocked(): bool
     {
-        return $this->getLockCheck() && $this->getLockCheck()->getValue() === Check::AUTH_TYPE_VALUE_REJECT;
+        $check = $this->getLockCheck();
+        return $check && $check->getValue() === Check::AUTH_TYPE_VALUE_REJECT;
     }
 
-    /**
-     * Get Reply-Message Reply (Used as Lock Message)
-     *
-     * @return Reply
-     */
-    public function getReplyMessageReply()
+    public function getReplyMessageReply(): ?Reply
     {
         $criteria = Criteria::create()->where(Criteria::expr()->eq('attribute', Reply::REPLY_MESSAGE));
-
-        return $this->getRadiusReply()->matching($criteria)->first();
+        return $this->radiusReply->matching($criteria)->first() ?: null;
     }
 
-    /**
-     * Get the actual Reply Message from the Reply-Message Reply item
-     *
-     * @return string|null
-     */
-    public function getReplyMessage()
+    public function getReplyMessage(): ?string
     {
-        if ($this->getReplyMessageReply()) {
-            return $this->getReplyMessageReply()->getValue();
-        }
-
-        return null;
+        $reply = $this->getReplyMessageReply();
+        return $reply ? $reply->getValue() : null;
     }
 }

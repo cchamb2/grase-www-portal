@@ -5,3 +5,9 @@ services:
     App\:
         resource: '../src/'
         exclude: '../src/{DependencyInjection,Entity,Migrations,Tests,Kernel.php}'
+
+    App\Twig\AppExtension:
+        tags: ['twig.extension']
+
+    Twig\Extra\Intl\IntlExtension:
+        tags: ['twig.extension']

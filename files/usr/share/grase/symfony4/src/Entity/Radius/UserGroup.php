@@ -5,114 +5,57 @@ namespace App\Entity\Radius;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Annotation\Groups;
 
-/**
- * UserGroup
- *
- * @ORM\Table(name="radusergroup")
- * @ORM\Entity(repositoryClass="App\Entity\Radius\UserGroupRepository")
- */
+#[ORM\Table(name: 'radusergroup')]
+#[ORM\Entity(repositoryClass: 'App\Entity\Radius\UserGroupRepository')]
 class UserGroup
 {
-    /**
-     * @var int
-     *
-     * @ORM\Column(name="id", type="integer",  options={"unsigned":true})
-     * @ORM\Id
-     * @ORM\GeneratedValue(strategy="IDENTITY")
-     */
+    #[ORM\Column(name: 'id', type: 'integer', options: ['unsigned' => true])]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'IDENTITY')]
     private ?int $id = null;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User", inversedBy="userGroups")
-     * @ORM\JoinColumn(name="UserName", referencedColumnName="username")
-     */
+    #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'userGroups')]
+    #[ORM\JoinColumn(name: 'UserName', referencedColumnName: 'username')]
     private ?User $user = null;
 
-    /**
-     * @var string
-     *
-     * @ORM\ManyToOne(targetEntity="Group", inversedBy="userGroups")
-     * @ORM\JoinColumn(name="GroupName", referencedColumnName="id")
-     *
-     * @Groups({"user_get"})
-     */
+    #[ORM\ManyToOne(targetEntity: Group::class, inversedBy: 'userGroups')]
+    #[ORM\JoinColumn(name: 'GroupName', referencedColumnName: 'id')]
+    #[Groups(['user_get'])]
     private ?Group $group = null;
 
-    /**
-     * @ORM\Column(type="integer")
-     *
-     * @Groups({"user_get"})
-     */
+    #[ORM\Column(type: 'integer')]
+    #[Groups(['user_get'])]
     private ?int $priority = 1;
 
-    /**
-     * Set priority
-     *
-     * @param int $priority
-     *
-     * @return UserGroup
-     */
-    public function setPriority($priority)
+    public function setPriority(int $priority): self
     {
         $this->priority = $priority;
-
         return $this;
     }
 
-    /**
-     * Get priority
-     *
-     * @return int
-     */
-    public function getPriority()
+    public function getPriority(): ?int
     {
         return $this->priority;
     }
 
-    /**
-     * Set user
-     *
-     * @param User $user
-     *
-     * @return UserGroup
-     */
-    public function setUser(User $user)
+    public function setUser(?User $user): self
     {
         $this->user = $user;
-
         return $this;
     }
 
-    /**
-     * Get user
-     *
-     * @return User
-     */
-    public function getUser()
+    public function getUser(): ?User
     {
         return $this->user;
     }
 
-    /**
-     * Set group
-     *
-     * @param Group $group
-     *
-     * @return UserGroup
-     */
-    public function setGroup(Group $group)
+    public function setGroup(?Group $group): self
     {
         $this->group = $group;
-
         return $this;
     }
 
-    /**
-     * Get group
-     *
-     * @return Group
-     */
-    public function getGroup()
+    public function getGroup(): ?Group
     {
         return $this->group;
     }

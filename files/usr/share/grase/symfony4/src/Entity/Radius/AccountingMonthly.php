@@ -3,165 +3,146 @@
 namespace App\Entity\Radius;
 
 use DateTimeInterface;
-use DateTime;
 use Doctrine\ORM\Mapping as ORM;
 
-/**
- * Mtotacct
- *
- * @ORM\Table(name="mtotacct")
- * @ORM\Entity
- */
+#[ORM\Table(name: 'mtotacct')]
+#[ORM\Entity]
 class AccountingMonthly
 {
-    /**
-     * @var int
-     *
-     * @ORM\Column(name="MTotAcctId", type="bigint")
-     * @ORM\Id
-     * @ORM\GeneratedValue(strategy="IDENTITY")
-     */
+    #[ORM\Column(name: 'MTotAcctId', type: 'bigint')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'IDENTITY')]
     private ?string $id = null;
 
-    /**
-     * @ORM\ManyToOne(targetEntity="User")
-     * @ORM\JoinColumn(name="UserName", referencedColumnName="username")
-     */
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    #[ORM\JoinColumn(name: 'UserName', referencedColumnName: 'username')]
     private ?User $user = null;
 
-    /**
-     * @var string
-     *
-     * @ORM\Column(name="NASIPAddress", type="string", length=15, nullable=false)
-     */
+    #[ORM\Column(name: 'NASIPAddress', type: 'string', length: 15, nullable: false)]
     private string $nasIpAddress;
 
-    /**
-     * @var int
-     *
-     * @ORM\Column(name="ConnTotDuration", type="integer", nullable=false)
-     */
+    #[ORM\Column(name: 'ConnTotDuration', type: 'integer', nullable: false)]
     private int $totalDuration;
 
-    /**
-     * @var int
-     *
-     * @ORM\Column(name="ConnMaxDuration", type="integer", nullable=false)
-     */
+    #[ORM\Column(name: 'ConnMaxDuration', type: 'integer', nullable: false)]
     private int $maxDuration;
 
-    /**
-     * @var int
-     *
-     * @ORM\Column(name="ConnMinDuration", type="integer", nullable=false)
-     */
+    #[ORM\Column(name: 'ConnMinDuration', type: 'integer', nullable: false)]
     private int $minDuration;
 
-    /**
-     * @var int
-     *
-     * @ORM\Column(name="InputOctets", type="bigint", nullable=false)
-     */
+    #[ORM\Column(name: 'InputOctets', type: 'bigint', nullable: false)]
     private string $inputOctets;
 
-    /**
-     * @var int
-     *
-     * @ORM\Column(name="OutputOctets", type="bigint", nullable=false)
-     */
+    #[ORM\Column(name: 'OutputOctets', type: 'bigint', nullable: false)]
     private string $outputOctets;
 
-    /**
-     * @var DateTime
-     *
-     * @ORM\Column(name="AcctDate", type="date", nullable=false)
-     */
+    #[ORM\Column(name: 'AcctDate', type: 'date', nullable: false)]
     private DateTimeInterface $month;
 
-    /**
-     * @var int
-     *
-     * @ORM\Column(name="ConnNum", type="integer", nullable=false)
-     */
+    #[ORM\Column(name: 'ConnNum', type: 'integer', nullable: false)]
     private int $numberOfConnections;
 
-    /**
-     * @return int
-     */
-    public function getId()
+    public function getId(): ?string
     {
         return $this->id;
     }
 
-    /**
-     * @return mixed
-     */
-    public function getUser()
+    public function getUser(): ?User
     {
         return $this->user;
     }
 
-    /**
-     * @return string
-     */
-    public function getNasIpAddress()
+    public function setUser(?User $user): self
+    {
+        $this->user = $user;
+        return $this;
+    }
+
+    public function getNasIpAddress(): string
     {
         return $this->nasIpAddress;
     }
 
-    /**
-     * @return int
-     */
-    public function getTotalDuration()
+    public function setNasIpAddress(string $nasIpAddress): self
+    {
+        $this->nasIpAddress = $nasIpAddress;
+        return $this;
+    }
+
+    public function getTotalDuration(): int
     {
         return $this->totalDuration;
     }
 
-    /**
-     * @return int
-     */
-    public function getMaxDuration()
+    public function setTotalDuration(int $totalDuration): self
+    {
+        $this->totalDuration = $totalDuration;
+        return $this;
+    }
+
+    public function getMaxDuration(): int
     {
         return $this->maxDuration;
     }
 
-    /**
-     * @return int
-     */
-    public function getMinDuration()
+    public function setMaxDuration(int $maxDuration): self
+    {
+        $this->maxDuration = $maxDuration;
+        return $this;
+    }
+
+    public function getMinDuration(): int
     {
         return $this->minDuration;
     }
 
-    /**
-     * @return int
-     */
-    public function getInputOctets()
+    public function setMinDuration(int $minDuration): self
+    {
+        $this->minDuration = $minDuration;
+        return $this;
+    }
+
+    public function getInputOctets(): string
     {
         return $this->inputOctets;
     }
 
-    /**
-     * @return int
-     */
-    public function getOutputOctets()
+    public function setInputOctets(string $inputOctets): self
+    {
+        $this->inputOctets = $inputOctets;
+        return $this;
+    }
+
+    public function getOutputOctets(): string
     {
         return $this->outputOctets;
     }
 
-    /**
-     * @return DateTime
-     */
-    public function getMonth()
+    public function setOutputOctets(string $outputOctets): self
+    {
+        $this->outputOctets = $outputOctets;
+        return $this;
+    }
+
+    public function getMonth(): DateTimeInterface
     {
         return $this->month;
     }
 
-    /**
-     * @return int
-     */
-    public function getNumberOfConnections()
+    public function setMonth(DateTimeInterface $month): self
+    {
+        $this->month = $month;
+        return $this;
+    }
+
+    public function getNumberOfConnections(): int
     {
         return $this->numberOfConnections;
+    }
+
+    public function setNumberOfConnections(int $numberOfConnections): self
+    {
+        $this->numberOfConnections = $numberOfConnections;
+        return $this;
     }
 }

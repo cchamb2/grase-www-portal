@@ -10,310 +10,147 @@ use App\Validator\Constraints as GraseAssert;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Annotation\Groups;
 
-/**
- * Group
- *
- * @ORM\Table(name="groups")
- * @ORM\Entity(repositoryClass="App\Entity\Radius\GroupRepository")
- */
+#[ORM\Table(name: 'groups')]
+#[ORM\Entity(repositoryClass: 'App\Entity\Radius\GroupRepository')]
 class Group
 {
-    /**
-     * @var int
-     *
-     * @ORM\Column(name="id", type="integer")
-     * @ORM\Id
-     * @ORM\GeneratedValue(strategy="AUTO")
-     */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     private ?int $id = null;
 
-    /**
-     * @var string
-     *
-     * @ORM\Column(name="name", type="string", length=255)
-     *
-     * @Groups({"user_get"})
-     */
+    #[ORM\Column(name: 'name', type: 'string', length: 255)]
+    #[Groups(['user_get'])]
     private ?string $name = null;
 
-    /**
-     * @var string
-     *
-     * @ORM\Column(name="Expiry", type="string", length=100, nullable=true)
-     *
-     * @GraseAssert\StrToTime
-     *
-     * @Groups({"user_get"})
-     */
+    #[ORM\Column(name: 'Expiry', type: 'string', length: 100, nullable: true)]
+    #[GraseAssert\StrToTime]
+    #[Groups(['user_get'])]
     private ?string $expiry = null;
 
-    /**
-     * @var string
-     *
-     * @ORM\Column(name="ExpireAfter", type="string", length=100, nullable=true)
-     *
-     * @GraseAssert\StrToTime
-     *
-     * @Groups({"user_get"})
-     */
+    #[ORM\Column(name: 'ExpireAfter', type: 'string', length: 100, nullable: true)]
+    #[GraseAssert\StrToTime]
+    #[Groups(['user_get'])]
     private ?string $expireAfter = null;
 
-    /**
-     * @var int
-     *
-     * @ORM\Column(name="MaxOctets", type="integer", nullable=true)
-     *
-     * @Groups({"user_get"})
-     */
+    #[ORM\Column(name: 'MaxOctets', type: 'integer', nullable: true)]
+    #[Groups(['user_get'])]
     private ?int $maxOctets = null;
 
-    /**
-     * @var int
-     *
-     * @ORM\Column(name="MaxSeconds", type="integer", nullable=true)
-     *
-     * @Groups({"user_get"})
-     */
+    #[ORM\Column(name: 'MaxSeconds', type: 'integer', nullable: true)]
+    #[Groups(['user_get'])]
     private ?int $maxSeconds = null;
 
-    /**
-     * @var string
-     *
-     * @ORM\Column(name="Comment", type="string", length=300, nullable=true)
-     *
-     * @Groups({"user_get"})
-     */
+    #[ORM\Column(name: 'Comment', type: 'string', length: 300, nullable: true)]
+    #[Groups(['user_get'])]
     private ?string $comment = null;
 
-    /**
-     * @var string
-     *
-     * @ORM\Column(name="lastUpdated", type="datetime")
-     * @ORM\Version
-     */
-    private ?DateTimeInterface $lastUpdated;
+    #[ORM\Column(name: 'lastUpdated', type: 'datetime')]
+    #[ORM\Version]
+    private ?DateTimeInterface $lastUpdated = null;
 
-    /**
-     * @ORM\OneToMany(targetEntity="UserGroup", mappedBy="group", fetch="EAGER")
-     */
-    private $userGroups;
+    #[ORM\OneToMany(targetEntity: UserGroup::class, mappedBy: 'group', fetch: 'EAGER')]
+    private Collection $userGroups;
 
-    /**
-     * Get id
-     *
-     * @return int
-     */
-    public function getId()
-    {
-        return $this->id;
-    }
-
-    /**
-     * Set name
-     *
-     * @param string $name
-     *
-     * @return Group
-     */
-    public function setName($name)
-    {
-        $this->name = $name;
-
-        return $this;
-    }
-
-    /**
-     * Get name
-     *
-     * @return string
-     */
-    public function getName()
-    {
-        return $this->name;
-    }
-
-    /**
-     * Constructor
-     */
     public function __construct()
     {
         $this->userGroups = new ArrayCollection();
     }
 
-    /**
-     * Add userGroups
-     *
-     * @param UserGroup $userGroups
-     *
-     * @return Group
-     */
-    public function addUsergroup(UserGroup $userGroups)
+    public function getId(): ?int
     {
-        $this->userGroups[] = $userGroups;
+        return $this->id;
+    }
 
+    public function setName(?string $name): self
+    {
+        $this->name = $name;
         return $this;
     }
 
-    /**
-     * Remove userGroups
-     *
-     * @param UserGroup $userGroups
-     */
-    public function removeUsergroup(UserGroup $userGroups)
+    public function getName(): ?string
+    {
+        return $this->name;
+    }
+
+    public function addUsergroup(UserGroup $userGroups): self
+    {
+        $this->userGroups[] = $userGroups;
+        return $this;
+    }
+
+    public function removeUsergroup(UserGroup $userGroups): void
     {
         $this->userGroups->removeElement($userGroups);
     }
 
-    /**
-     * Get userGroups
-     *
-     * @return Collection<int, UserGroup>
-     */
-    public function getUsergroups()
+    public function getUsergroups(): Collection
     {
         return $this->userGroups;
     }
 
-    /**
-     * Set expiry
-     *
-     * @param string $expiry
-     *
-     * @return Group
-     */
-    public function setExpiry($expiry)
+    public function setExpiry(?string $expiry): self
     {
         $this->expiry = $expiry;
-
         return $this;
     }
 
-    /**
-     * Get expiry
-     *
-     * @return string
-     */
-    public function getExpiry()
+    public function getExpiry(): ?string
     {
         return $this->expiry;
     }
 
-    /**
-     * Set expireAfter
-     *
-     * @param string $expireAfter
-     *
-     * @return Group
-     */
-    public function setExpireAfter($expireAfter)
+    public function setExpireAfter(?string $expireAfter): self
     {
         $this->expireAfter = $expireAfter;
-
         return $this;
     }
 
-    /**
-     * Get expireAfter
-     *
-     * @return string
-     */
-    public function getExpireAfter()
+    public function getExpireAfter(): ?string
     {
         return $this->expireAfter;
     }
 
-    /**
-     * Set maxOctets
-     *
-     * @param int $maxOctets
-     *
-     * @return Group
-     */
-    public function setMaxOctets($maxOctets)
+    public function setMaxOctets(?int $maxOctets): self
     {
         $this->maxOctets = $maxOctets;
-
         return $this;
     }
 
-    /**
-     * Get maxOctets
-     *
-     * @return int
-     */
-    public function getMaxOctets()
+    public function getMaxOctets(): ?int
     {
         return $this->maxOctets;
     }
 
-    /**
-     * Set maxSeconds
-     *
-     * @param int $maxSeconds
-     *
-     * @return Group
-     */
-    public function setMaxSeconds($maxSeconds)
+    public function setMaxSeconds(?int $maxSeconds): self
     {
         $this->maxSeconds = $maxSeconds;
-
         return $this;
     }
 
-    /**
-     * Get maxSeconds
-     *
-     * @return int
-     */
-    public function getMaxSeconds()
+    public function getMaxSeconds(): ?int
     {
         return $this->maxSeconds;
     }
 
-    /**
-     * Set comment
-     *
-     * @param string $comment
-     *
-     * @return Group
-     */
-    public function setComment($comment)
+    public function setComment(?string $comment): self
     {
         $this->comment = $comment;
-
         return $this;
     }
 
-    /**
-     * Get comment
-     *
-     * @return string
-     */
-    public function getComment()
+    public function getComment(): ?string
     {
         return $this->comment;
     }
 
-    /**
-     * Set lastUpdated
-     *
-     * @param DateTime $lastUpdated
-     *
-     * @return Group
-     */
-    public function setLastUpdated($lastUpdated)
+    public function setLastUpdated(?DateTimeInterface $lastUpdated): self
     {
         $this->lastUpdated = $lastUpdated;
-
         return $this;
     }
 
-    /**
-     * Get lastUpdated
-     *
-     * @return DateTime
-     */
-    public function getLastUpdated()
+    public function getLastUpdated(): ?DateTimeInterface
     {
         return $this->lastUpdated;
     }

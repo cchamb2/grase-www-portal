@@ -5,26 +5,16 @@ namespace App\Entity;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints\Json;
 
-/**
- * @ORM\Table(name="settings")
- * @ORM\Entity
- */
+#[ORM\Table(name: 'settings')]
+#[ORM\Entity]
 class Setting
 {
-    /**
-     * @var string
-     *
-     * @ORM\Id
-     * @ORM\Column(name="setting", type="string", length=30, nullable=false)
-     */
+    #[ORM\Id]
+    #[ORM\Column(name: 'setting', type: 'string', length: 30, nullable: false)]
     private string $name;
 
-    /**
-     * @var string
-     *
-     * @ORM\Column(name="value", type="string", length=2000, nullable=false)
-     * @Json
-     */
+    #[ORM\Column(name: 'value', type: 'string', length: 2000, nullable: false)]
+    #[Json]
     private string $value;
 
     public const MB_OPTIONS = 'mbOptions';
@@ -46,12 +36,11 @@ class Setting
     public const NETWORK_LAN_MASK = 'networkLanMask';
     public const NETWORK_WAN_INTERFACE = 'networkWanInterface';
     public const NETWORK_DNS_SERVERS = 'networkDNSServers';
-    public const NETWORK_BOGUS_NX = 'networkBogusNX'; // IP addresses that are bogus NX records, so should be converted to a NX record
+    public const NETWORK_BOGUS_NX = 'networkBogusNX';
 
     public const FIRST_RUN_WIZARD_VERSION = 'firstRunWizard';
 
-    public const BOOLEAN_SETTINGS = [
-    ];
+    public const BOOLEAN_SETTINGS = [];
 
     public const STRING_SETTINGS = [
         self::AUTO_CREATE_GROUP,
@@ -78,60 +67,37 @@ class Setting
         self::TIME_OPTIONS,
     ];
 
-    /**
-     * Setting constructor.
-     *
-     * @param string $name
-     */
-    public function __construct($name)
+    public function __construct(string $name)
     {
         $this->setName($name);
     }
 
-    /**
-     * @return string
-     */
-    public function getName()
+    public function getName(): string
     {
         return $this->name;
     }
 
-    /**
-     * @param string $name
-     */
-    public function setName($name)
+    public function setName(string $name): void
     {
         $this->name = $name;
     }
 
-    /**
-     * @return mixed
-     */
     public function getValue()
     {
         return json_decode($this->getRawValue());
     }
 
-    /**
-     * @param mixed $value
-     */
-    public function setValue($value)
+    public function setValue($value): void
     {
         $this->setRawValue(json_encode($value));
     }
 
-    /**
-     * @return string
-     */
-    public function getRawValue()
+    public function getRawValue(): string
     {
         return $this->value;
     }
 
-    /**
-     * @param string $value
-     */
-    public function setRawValue($value)
+    public function setRawValue(string $value): void
     {
         $this->value = $value;
     }
