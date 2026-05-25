@@ -203,6 +203,10 @@ class SettingsUtils
         foreach (Setting::ARRAY_SETTINGS as $arraySetting) {
             /** @var Setting $setting */
             $setting = $this->settingsRepository->find($arraySetting);
+            if (!$setting) {
+                continue;
+            }
+
             if (mb_substr($setting->getRawValue(), 0, 1) !== '[') {
                 // We don't already have a json array
 
@@ -229,6 +233,10 @@ class SettingsUtils
         foreach (Setting::STRING_SETTINGS as $stringSetting) {
             /** @var Setting $setting */
             $setting = $this->settingsRepository->find($stringSetting);
+            if (!$setting) {
+                continue;
+            }
+
             if (mb_substr($setting->getRawValue(), 0, 1) !== '"') {
                 // We don't already have a json string
                 $this->updateSetting($setting, $setting->getRawValue());
@@ -244,6 +252,10 @@ class SettingsUtils
         foreach (Setting::BOOLEAN_SETTINGS as $boolSetting) {
             /** @var Setting $setting */
             $setting = $this->settingsRepository->find($boolSetting);
+            if (!$setting) {
+                continue;
+            }
+
             if (in_array($setting->getRawValue(), ['TRUE', 'FALSE'])) {
                 if ($setting->getRawValue() === 'TRUE') {
                     $this->updateSetting($setting, true);
