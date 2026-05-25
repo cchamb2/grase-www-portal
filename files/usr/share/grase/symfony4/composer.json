@@ -26,7 +26,6 @@
         "nelmio/cors-bundle": "^2.3",
         "phpdocumentor/reflection-docblock": "^6.0",
         "pnz/twig-extension-number": "^1.1",
-        "sensio/framework-extra-bundle": "^5.2",
         "sensiolabs/security-checker": "^6.0",
         "symfony/asset": "4.4.*",
         "symfony/console": "^4.0",

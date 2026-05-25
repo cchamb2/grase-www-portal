@@ -8,7 +8,6 @@ use App\Form\NetworkSettings;
 use App\Form\SettingType;
 use App\Util\SettingsUtils;
 use App\Util\SystemUtils;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\IsGranted;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -49,14 +48,14 @@ class SettingController extends AbstractController
     /**
      * @Route("/network", name="network")
      *
-     * @IsGranted("ROLE_SUPERADMIN")
-     *
      * @param Request $request
      *
      * @return Response
      */
     public function networkSettingsAction(Request $request)
     {
+        $this->denyAccessUnlessGranted('ROLE_SUPERADMIN');
+
         $networkSettingsData = new NetworkSettingsData($this->settingsUtils);
         $form = $this->createForm(NetworkSettings::class, $networkSettingsData, [
             'lan_nics' => $this->systemUtils->getPotentialLanNetworkInterfaces(),
@@ -92,8 +91,6 @@ class SettingController extends AbstractController
      *
      * @Route("/advanced", name="advanced")
      *
-     * @IsGranted("ROLE_SUPERADMIN")
-     *
      * @return Response
      */
     public function advancedSettingsAction()
@@ -107,8 +104,6 @@ class SettingController extends AbstractController
      * "Advanced" edit any setting
      *
      * @Route("/advanced/{setting}/edit", name="advanced_edit", options={"expose"= true})
-     *
-     * @IsGranted("ROLE_SUPERADMIN")
      *
      * @param Setting $setting
      * @param Request $request
