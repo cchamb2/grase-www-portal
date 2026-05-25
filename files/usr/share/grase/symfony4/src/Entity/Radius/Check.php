@@ -45,7 +45,7 @@ class Check
     /**
      * @var string
      *
-     * @ORM\Column(name="op", type="string", length=2)
+     * @ORM\Column(name="op", type="string", length=2, options={"default": "=="})
      */
     private $op = ':=';
 
