@@ -152,7 +152,7 @@ class SqlFileImporter
 
         foreach ($tables as $table) {
             // TODO? Show which tables we've deleted?
-            $this->connection->exec("DROP TABLE ${table}");
+            $this->connection->exec("DROP TABLE {$table}");
         }
 
         $this->connection->exec('SET FOREIGN_KEY_CHECKS=1;');
