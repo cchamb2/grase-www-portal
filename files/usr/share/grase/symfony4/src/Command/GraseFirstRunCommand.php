@@ -170,6 +170,10 @@ class GraseFirstRunCommand extends Command
         $potentialWanInterfaces = $this->systemUtils->getPotentialWanNetworkInterfaces();
 
         $wanInterfaceSetting = $this->settingsUtils->getSetting(Setting::NETWORK_WAN_INTERFACE);
+        if (!$wanInterfaceSetting) {
+            $wanInterfaceSetting = new \App\Entity\Setting(Setting::NETWORK_WAN_INTERFACE);
+        }
+
         if ($wanInterfaceSetting->getValue()) {
             $io->note(
                 $this->translator->trans(
@@ -223,6 +227,10 @@ class GraseFirstRunCommand extends Command
         $potentialLanInterfaces = $this->systemUtils->getPotentialLanNetworkInterfaces();
 
         $lanInterfaceSetting = $this->settingsUtils->getSetting(Setting::NETWORK_LAN_INTERFACE);
+        if (!$lanInterfaceSetting) {
+            $lanInterfaceSetting = new \App\Entity\Setting(Setting::NETWORK_LAN_INTERFACE);
+        }
+
         if ($lanInterfaceSetting->getValue()) {
             $io->note(
                 $this->translator->trans(
@@ -265,7 +273,15 @@ class GraseFirstRunCommand extends Command
         $io->title($this->translator->trans('grase.command.first-run.setup-lan-ip.title'));
 
         $lanIpSetting = $this->settingsUtils->getSetting(Setting::NETWORK_LAN_IP);
+        if (!$lanIpSetting) {
+            $lanIpSetting = new \App\Entity\Setting(Setting::NETWORK_LAN_IP);
+        }
+
         $lanNetmaskSetting = $this->settingsUtils->getSetting(Setting::NETWORK_LAN_MASK);
+        if (!$lanNetmaskSetting) {
+            $lanNetmaskSetting = new \App\Entity\Setting(Setting::NETWORK_LAN_MASK);
+        }
+
         if ($lanIpSetting->getValue() || $lanNetmaskSetting->getValue()) {
             $io->note(
                 $this->translator->trans(

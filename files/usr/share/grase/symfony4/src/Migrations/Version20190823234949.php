@@ -56,7 +56,7 @@ final class Version20190823234949 extends AbstractMigration implements Container
      *
      * After we've created the new tables, migrate the data in (with a limit)
      */
-    public function postUp(Schema $schema)
+    public function postUp(Schema $schema): void
     {
         parent::postUp($schema);
 

@@ -2,6 +2,7 @@
 
 namespace App\Entity\Radius;
 
+use ApiPlatform\Core\Annotation\ApiProperty;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Annotation\Groups;
 
@@ -19,6 +20,7 @@ class UserGroup
      * @ORM\Column(name="id", type="integer",  options={"unsigned":true})
      * @ORM\Id
      * @ORM\GeneratedValue(strategy="IDENTITY")
+     * @ApiProperty(identifier=true)
      */
     private $id;
 
