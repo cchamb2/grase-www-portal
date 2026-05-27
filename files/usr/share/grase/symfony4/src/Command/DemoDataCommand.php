@@ -13,7 +13,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Security\Core\Encoder\UserPasswordEncoderInterface;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
@@ -33,7 +33,7 @@ class DemoDataCommand extends Command
     /** @var SettingsUtils */
     private $settingsUtils;
 
-    /** @var UserPasswordEncoderInterface */
+    /** @var UserPasswordHasherInterface */
     private $encoder;
 
     /** @var array Array of prepared userQueries for us to execute */
@@ -45,9 +45,9 @@ class DemoDataCommand extends Command
      * @param TranslatorInterface          $translator
      * @param EntityManagerInterface       $entityManager
      * @param SettingsUtils                $settingsUtils
-     * @param UserPasswordEncoderInterface $encoder
+     * @param UserPasswordHasherInterface $encoder
      */
-    public function __construct(TranslatorInterface $translator, EntityManagerInterface $entityManager, SettingsUtils $settingsUtils, UserPasswordEncoderInterface $encoder)
+    public function __construct(TranslatorInterface $translator, EntityManagerInterface $entityManager, SettingsUtils $settingsUtils, UserPasswordHasherInterface $encoder)
     {
         parent::__construct();
         $this->translator = $translator;
@@ -63,7 +63,7 @@ class DemoDataCommand extends Command
      *
      * @return void
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         // For all users, change the password
         /** @var \Doctrine\ORM\QueryBuilder $queryBuilder */
@@ -183,7 +183,7 @@ class DemoDataCommand extends Command
         // Create a new guest user for the demo
         $guestUser = new RadminUser();
         $guestUser->setUsername('guest');
-        $guestUser->setPassword($this->encoder->encodePassword($user, 'guest'));
+        $guestUser->setPassword($this->encoder->hashPassword($guestUser, 'guest'));
         $this->entityManager->persist($guestUser);
         $this->entityManager->flush();
 

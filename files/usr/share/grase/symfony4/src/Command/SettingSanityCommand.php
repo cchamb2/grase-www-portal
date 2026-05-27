@@ -43,7 +43,7 @@ class SettingSanityCommand extends Command
      *
      * @return void
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $changedSettings = $this->settingsSanity->sanityCheckSettings();
         $output->writeln(

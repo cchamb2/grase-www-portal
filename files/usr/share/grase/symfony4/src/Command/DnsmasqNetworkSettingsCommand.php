@@ -44,7 +44,7 @@ class DnsmasqNetworkSettingsCommand extends Command
      *
      * @return void
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $settingsUtils = $this->settingsUtils;
         $lanIP = $settingsUtils->getSettingValue(Setting::NETWORK_LAN_IP);

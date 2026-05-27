@@ -3,13 +3,14 @@
 namespace App\Entity\Radmin;
 
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
  * @ORM\Table(name="auth")
  * @ORM\Entity(repositoryClass="App\Entity\Radmin\UserRepository")
  */
-class User implements UserInterface, \Serializable //, ThemeUser
+class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     /**
      * @ORM\Column(type="string", length=50, unique=true)
@@ -31,117 +32,64 @@ class User implements UserInterface, \Serializable //, ThemeUser
 
     private $isActive;
 
-    /**
-     * User constructor.
-     */
     public function __construct()
     {
         $this->isActive = true;
     }
 
-    /**
-     * Get the Radmin Users username
-     *
-     * @return string
-     */
-    public function getUsername()
+    public function getUserIdentifier(): string
+    {
+        return (string) $this->username;
+    }
+
+    public function getUsername(): string
     {
         return $this->username;
     }
 
-    /**
-     * @return false|string|null
-     */
-    public function getSalt()
+    public function getSalt(): ?string
     {
-        // you *may* need a real salt depending on your encoder
-        // see section on salt below
         return substr($this->password, 0, 9);
     }
 
-    /**
-     * @return string
-     */
-    public function getPassword()
+    public function getPassword(): string
     {
-        return $this->password;
+        return (string) $this->password;
     }
 
-    /**
-     * @return array
-     */
-    public function getRoles()
+    public function getRoles(): array
     {
         return [$this->role];
     }
 
-    /**
-     * @param string $role
-     */
     public function setRole($role)
     {
         $this->role = $role;
     }
 
-    /**
-     * Removes sensitive data from the user.
-     *
-     * This is important if, at any given point, sensitive information like
-     * the plain-text password is stored on this object.
-     */
-    public function eraseCredentials()
+    public function eraseCredentials(): void
     {
     }
 
-    /**
-     * @see \Serializable::serialize()
-     *
-     * @return string
-     */
-    public function serialize()
+    public function __serialize(): array
     {
-        return serialize([
-            //$this->id,
-            $this->username,
-            $this->password,
-            // see section on salt below
-            //$this->salt,
-        ]);
+        return [
+            'username' => $this->username,
+            'password' => $this->password,
+        ];
     }
 
-    /**
-     * @see \Serializable::unserialize()
-     *
-     * @param string $serialized
-     */
-    public function unserialize($serialized)
+    public function __unserialize(array $data): void
     {
-        list(
-            //$this->id,
-            $this->username,
-            $this->password,
-            // see section on salt below
-            //$this->salt
-            ) = unserialize($serialized);
+        $this->username = $data['username'];
+        $this->password = $data['password'];
     }
 
-    /**
-     * Get id
-     *
-     * @return int
-     */
     public function getId()
     {
         return $this->username;
     }
 
-    /**
-     * Set username
-     *
-     * @param string $username
-     *
-     * @return User
-     */
     public function setUsername($username)
     {
         $this->username = $username;
@@ -149,13 +97,6 @@ class User implements UserInterface, \Serializable //, ThemeUser
         return $this;
     }
 
-    /**
-     * Set password
-     *
-     * @param string $password
-     *
-     * @return User
-     */
     public function setPassword($password)
     {
         $this->password = $password;
@@ -163,13 +104,6 @@ class User implements UserInterface, \Serializable //, ThemeUser
         return $this;
     }
 
-    /**
-     * Set accessLevel
-     *
-     * @param int $accessLevel
-     *
-     * @return User
-     */
     public function setAccessLevel($accessLevel)
     {
         $this->accessLevel = $accessLevel;
@@ -177,9 +111,6 @@ class User implements UserInterface, \Serializable //, ThemeUser
         return $this;
     }
 
-    /**
-     * @return mixed
-     */
     public function getName()
     {
         return $this->username;

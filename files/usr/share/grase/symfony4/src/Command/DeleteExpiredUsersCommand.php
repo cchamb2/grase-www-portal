@@ -63,7 +63,7 @@ class DeleteExpiredUsersCommand extends Command
      *
      * @throws \Exception
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new GraseConsoleStyle($input, $output);
         // Find the list of users, then run PHP code to do the actual deletes

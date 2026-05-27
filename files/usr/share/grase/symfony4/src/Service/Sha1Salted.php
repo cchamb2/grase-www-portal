@@ -49,7 +49,7 @@ class Sha1Salted implements PasswordEncoderInterface
      *
      * @return bool
      */
-    public function needsRehash(string $encoded)
+    public function needsRehash(string $encoded): bool
     {
         return true;
     }

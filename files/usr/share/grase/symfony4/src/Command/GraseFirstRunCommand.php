@@ -17,7 +17,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\OutputStyle;
-use Symfony\Component\Security\Core\Encoder\UserPasswordEncoderInterface;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Validator\Constraints\Ip;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
@@ -54,7 +54,7 @@ class GraseFirstRunCommand extends Command
     /** @var bool Set to true when we're forcing a run, ask more questions when forcing */
     private $force = false;
 
-    /** @var UserPasswordEncoderInterface */
+    /** @var UserPasswordHasherInterface */
     private $passwordEncoder;
 
     private $firstRunWizardVersion;
@@ -67,9 +67,9 @@ class GraseFirstRunCommand extends Command
      * @param LoggerInterface              $auditLogger
      * @param LoggerInterface              $logger
      * @param TranslatorInterface          $translator
-     * @param UserPasswordEncoderInterface $passwordEncoder
+     * @param UserPasswordHasherInterface $passwordEncoder
      */
-    public function __construct(SettingsUtils $settingsUtils, EntityManagerInterface $entityManager, LoggerInterface $auditLogger, LoggerInterface $logger, TranslatorInterface $translator, UserPasswordEncoderInterface $passwordEncoder)
+    public function __construct(SettingsUtils $settingsUtils, EntityManagerInterface $entityManager, LoggerInterface $auditLogger, LoggerInterface $logger, TranslatorInterface $translator, UserPasswordHasherInterface $passwordEncoder)
     {
         $this->settingsUtils = $settingsUtils;
         $this->em = $entityManager;
@@ -387,7 +387,7 @@ class GraseFirstRunCommand extends Command
             } while (sizeof($validationResults) !== 0);
         }
 
-        $adminUser->setPassword($this->passwordEncoder->encodePassword($adminUser, $password1));
+        $adminUser->setPassword($this->passwordEncoder->hashPassword($adminUser, $password1));
 
         $this->em->persist($adminUser);
         $this->em->flush();

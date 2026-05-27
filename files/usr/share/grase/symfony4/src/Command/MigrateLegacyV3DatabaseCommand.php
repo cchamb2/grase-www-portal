@@ -72,7 +72,7 @@ class MigrateLegacyV3DatabaseCommand extends Command
      * @throws \Doctrine\DBAL\ConnectionException
      * @throws \Doctrine\DBAL\DBALException
      */
-    protected function execute(InputInterface $input, OutputInterface $output)
+    protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new GraseConsoleStyle($input, $output);
         $radiusFilename = $input->getArgument('radius_file');

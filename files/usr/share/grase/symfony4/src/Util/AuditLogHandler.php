@@ -33,7 +33,7 @@ class AuditLogHandler extends AbstractProcessingHandler
      *
      * @param array $record
      */
-    protected function write(array $record)
+    protected function write(array $record): void
     {
         $logEntry = new AuditLog();
         $logEntry->setMessage($record['message']);
