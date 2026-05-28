@@ -19,7 +19,7 @@ class SystemUtils
     private $networkInterfaces;
 
     /**
-     * Find all the NICs that are suitable as Hotspot LAN's. That is ones without an IP address (as Coova Chilli makes a tun on it)
+     * Find all the NICs that are suitable as Hotspot LANs. That is any discovered interface without a gateway.
      *
      * @return NetworkInterface[]
      */
@@ -27,11 +27,11 @@ class SystemUtils
     {
         $this->populateNetworkInterfaces();
 
-        // Find the networkInterfaces that are suitable for using as a LAN NIC (no current IP, no gateway)
+        // Find interfaces that are suitable for using as a LAN NIC (no gateway)
         // TODO ensure we filter out the current WAN, and if the current LAN and WAN are the same, throw an error or null one out?
         $potentialLanInterfaces = [];
         foreach ($this->networkInterfaces as $networkInterface) {
-            if ($networkInterface->ipaddress === null) {
+            if (!$networkInterface->gateway) {
                 $potentialLanInterfaces[$networkInterface->iface] = $networkInterface;
             }
         }
