@@ -55,5 +55,7 @@ class SettingSanityCommand extends Command
                 ]
             )
         );
+
+        return Command::SUCCESS;
     }
 }
