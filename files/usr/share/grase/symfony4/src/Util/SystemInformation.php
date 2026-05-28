@@ -151,9 +151,12 @@ class SystemInformation
         // Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
         $lines = preg_split("/\n/", trim(`/sbin/route -n | sort -r |grep -v Kernel|grep -v Destination`));
 
-        $details = preg_split("/\s+/", $lines[0]);
+        $firstLine = $lines[0] ?? '';
+        $details = preg_split("/\s+/", $firstLine);
         $this->wan->iface = $details[7] ?? null;
-        $details = preg_split("/\s+/", end($lines));
+
+        $lastLine = end($lines) ?: '';
+        $details = preg_split("/\s+/", $lastLine);
         $this->wan->gateway = $details[1] ?? null;
 
         $this->wan->mac = $this->discoverMAC($this->wan->iface);
