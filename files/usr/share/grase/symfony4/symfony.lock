@@ -161,9 +161,6 @@
     "php": {
         "version": "7.2"
     },
-    "php-cs-fixer/diff": {
-        "version": "v1.3.0"
-    },
     "phpdocumentor/reflection-common": {
         "version": "1.0.1"
     },
@@ -352,9 +349,6 @@
     "symfony/polyfill-php72": {
         "version": "v1.11.0"
     },
-    "symfony/polyfill-php73": {
-        "version": "v1.12.0"
-    },
     "symfony/process": {
         "version": "v4.0.9"
     },
@@ -397,9 +391,6 @@
         "version": "v4.2.1"
     },
     "symfony/security-csrf": {
-        "version": "v4.2.1"
-    },
-    "symfony/security-guard": {
         "version": "v4.2.1"
     },
     "symfony/security-http": {
