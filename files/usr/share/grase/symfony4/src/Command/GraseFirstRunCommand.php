@@ -185,7 +185,7 @@ class GraseFirstRunCommand extends Command
 
         if (sizeof($potentialWanInterfaces) === 0) {
             $io->error($this->translator->trans('grase.command.first-run.setup-wan.no-available-wan-interfaces.error'));
-            $selectedWanInterface = $io->ask($this->translator->trans('grase.command.first-run.setup-wan.no-available-wan-interfaces.manual-input'), $wanInterfaceSetting->getValue());
+            $selectedWanInterface = $io->ask($this->translator->trans('grase.command.first-run.setup-wan.no-available-wan-interfaces.manual-input'), $this->getSafeInterfaceDefault($wanInterfaceSetting));
             if (empty($selectedWanInterface) || $selectedWanInterface === $wanInterfaceSetting->getValue()) {
                 $io->error($this->translator->trans('grase.command.first-run.setup-wan.no-available-wan-interfaces.no-change'));
 
@@ -244,7 +244,7 @@ class GraseFirstRunCommand extends Command
             $io->warning($this->translator->trans('grase.command.first-run.setup-lan.no-available-lan-interfaces.error'));
             $selectedLanInterface = $io->ask(
                 $this->translator->trans('grase.command.first-run.setup-lan.no-available-lan-interfaces.manual-input'),
-                $lanInterfaceSetting->getValue()
+                $this->getSafeInterfaceDefault($lanInterfaceSetting)
             );
             if (empty($selectedLanInterface) || $selectedLanInterface === $lanInterfaceSetting->getValue()) {
                 $io->note(
@@ -394,6 +394,24 @@ class GraseFirstRunCommand extends Command
         $io->success($this->translator->trans('grase.command.first-run.admin-reset.success'));
 
         return 1;
+    }
+
+    /**
+     * Return the setting value only when it looks like a real Linux interface name.
+     *
+     * @param Setting $setting
+     *
+     * @return string|null
+     */
+    private function getSafeInterfaceDefault(Setting $setting)
+    {
+        $value = $setting->getValue();
+
+        if (!is_string($value) || !preg_match('/^[A-Za-z0-9_.:-]+$/', $value)) {
+            return null;
+        }
+
+        return $value;
     }
 
     /**
