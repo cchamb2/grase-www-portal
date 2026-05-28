@@ -241,13 +241,13 @@ class GraseFirstRunCommand extends Command
         }
 
         if (sizeof($potentialLanInterfaces) === 0) {
-            $io->error($this->translator->trans('grase.command.first-run.setup-lan.no-available-lan-interfaces.error'));
+            $io->warning($this->translator->trans('grase.command.first-run.setup-lan.no-available-lan-interfaces.error'));
             $selectedLanInterface = $io->ask(
                 $this->translator->trans('grase.command.first-run.setup-lan.no-available-lan-interfaces.manual-input'),
                 $lanInterfaceSetting->getValue()
             );
             if (empty($selectedLanInterface) || $selectedLanInterface === $lanInterfaceSetting->getValue()) {
-                $io->error(
+                $io->note(
                     $this->translator->trans('grase.command.first-run.setup-lan.no-available-lan-interfaces.no-change')
                 );
 
