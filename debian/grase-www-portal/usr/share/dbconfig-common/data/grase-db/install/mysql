@@ -168,16 +168,17 @@ CREATE TABLE `migration_versions` (
 
 LOCK TABLES `migration_versions` WRITE;
 /*!40000 ALTER TABLE `migration_versions` DISABLE KEYS */;
-INSERT INTO `migration_versions` (`version`, `executed_at`) VALUES ('20160221065707', NOW());
-INSERT INTO `migration_versions` (`version`, `executed_at`) VALUES ('20160221201937', NOW());
-INSERT INTO `migration_versions` (`version`, `executed_at`) VALUES ('20180801101652', NOW());
-INSERT INTO `migration_versions` (`version`, `executed_at`) VALUES ('20190823234949', NOW());
-INSERT INTO `migration_versions` (`version`, `executed_at`) VALUES ('20191004103642', NOW());
-INSERT INTO `migration_versions` (`version`, `executed_at`) VALUES ('20191227101133', NOW());
-INSERT INTO `migration_versions` (`version`, `executed_at`) VALUES ('20191228075920', NOW());
+INSERT INTO `migration_versions` (`version`, `executed_at`) VALUES ('DoctrineMigrations\\Version20160221065707', NOW());
+INSERT INTO `migration_versions` (`version`, `executed_at`) VALUES ('DoctrineMigrations\\Version20160221201937', NOW());
+INSERT INTO `migration_versions` (`version`, `executed_at`) VALUES ('DoctrineMigrations\\Version20180801101652', NOW());
+INSERT INTO `migration_versions` (`version`, `executed_at`) VALUES ('DoctrineMigrations\\Version20190823234949', NOW());
+INSERT INTO `migration_versions` (`version`, `executed_at`) VALUES ('DoctrineMigrations\\Version20191004103642', NOW());
+INSERT INTO `migration_versions` (`version`, `executed_at`) VALUES ('DoctrineMigrations\\Version20191227101133', NOW());
+INSERT INTO `migration_versions` (`version`, `executed_at`) VALUES ('DoctrineMigrations\\Version20191228075920', NOW());
 /*!40000 ALTER TABLE `migration_versions` ENABLE KEYS */;
 UNLOCK TABLES;
 
+--
 --
 -- Table structure for table `mtotacct`
 --
