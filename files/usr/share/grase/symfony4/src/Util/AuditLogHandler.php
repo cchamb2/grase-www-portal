@@ -5,6 +5,7 @@ namespace App\Util;
 use App\Entity\AuditLog;
 use Doctrine\ORM\EntityManagerInterface;
 use Monolog\Handler\AbstractProcessingHandler;
+use Monolog\LogRecord;
 
 /**
  * Class AuditLogHandler
@@ -31,10 +32,11 @@ class AuditLogHandler extends AbstractProcessingHandler
     /**
      * Called when writing to our database
      *
-     * @param array $record
+     * @param LogRecord $record
      */
-    protected function write(array $record): void
+    protected function write(LogRecord $record): void
     {
+        $record = $record->toArray();
         $logEntry = new AuditLog();
         $logEntry->setMessage($record['message']);
         $logEntry->setLevel($record['level']);
