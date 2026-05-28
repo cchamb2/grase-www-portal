@@ -99,7 +99,6 @@ class SystemUtils
             if (strstr($sysNetworkInterfaceName, '/docker')) {
                 continue;
             }
-            echo "$sysNetworkInterfaceName\n";
             $networkInterface = $this->getInterfaceDetails($sysNetworkInterfaceName);
             $networkInterfaces[] = $networkInterface;
         }
