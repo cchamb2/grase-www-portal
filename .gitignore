@@ -42,3 +42,19 @@ files/usr/share/grase/www/vendor/
 
 # Backup files
 *~
+
+# Symfony 4 generated runtime/build artifacts
+/files/usr/share/grase/symfony4/var/cache/
+/files/usr/share/grase/symfony4/vendor/
+/files/usr/share/grase/symfony4/node_modules/
+
+# Debian package staging output
+/debian/grase-www-portal/
+/debian/grase-www-portal-ext-libs/
+/debian/.debhelper/
+/debian/files
+/debian/*.substvars
+/debian/*.debhelper.log
+
+# Generated bundled external libraries
+/ext-libs/composer/vendor/

@@ -6,7 +6,7 @@
             "type": "path",
             "url": "/home/charles/src/pd-menu",
             "options": {
-                "symlink": true
+                "symlink": false
             }
         }
     ],
@@ -35,6 +35,7 @@
         "symfony/flex": "^1.1",
         "symfony/form": "6.4.*",
         "symfony/framework-bundle": "6.4.*",
+        "symfony/http-client": "6.4.*",
         "symfony/monolog-bundle": "^3.4",
         "symfony/property-access": "6.4.*",
         "symfony/property-info": "6.4.*",
