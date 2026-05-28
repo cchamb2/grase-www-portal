@@ -157,6 +157,7 @@ DROP TABLE IF EXISTS `migration_versions`;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `migration_versions` (
   `version` varchar(255) COLLATE utf8_unicode_ci NOT NULL,
+  `executed_at` datetime DEFAULT NULL,
   PRIMARY KEY (`version`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -167,16 +168,17 @@ CREATE TABLE `migration_versions` (
 
 LOCK TABLES `migration_versions` WRITE;
 /*!40000 ALTER TABLE `migration_versions` DISABLE KEYS */;
-INSERT INTO `migration_versions` (`version`) VALUES ('20160221065707');
-INSERT INTO `migration_versions` (`version`) VALUES ('20160221201937');
-INSERT INTO `migration_versions` (`version`) VALUES ('20180801101652');
-INSERT INTO `migration_versions` (`version`) VALUES ('20190823234949');
-INSERT INTO `migration_versions` (`version`) VALUES ('20191004103642');
-INSERT INTO `migration_versions` (`version`) VALUES ('20191227101133');
-INSERT INTO `migration_versions` (`version`) VALUES ('20191228075920');
+INSERT INTO `migration_versions` (`version`, `executed_at`) VALUES ('DoctrineMigrations\\Version20160221065707', NOW());
+INSERT INTO `migration_versions` (`version`, `executed_at`) VALUES ('DoctrineMigrations\\Version20160221201937', NOW());
+INSERT INTO `migration_versions` (`version`, `executed_at`) VALUES ('DoctrineMigrations\\Version20180801101652', NOW());
+INSERT INTO `migration_versions` (`version`, `executed_at`) VALUES ('DoctrineMigrations\\Version20190823234949', NOW());
+INSERT INTO `migration_versions` (`version`, `executed_at`) VALUES ('DoctrineMigrations\\Version20191004103642', NOW());
+INSERT INTO `migration_versions` (`version`, `executed_at`) VALUES ('DoctrineMigrations\\Version20191227101133', NOW());
+INSERT INTO `migration_versions` (`version`, `executed_at`) VALUES ('DoctrineMigrations\\Version20191228075920', NOW());
 /*!40000 ALTER TABLE `migration_versions` ENABLE KEYS */;
 UNLOCK TABLES;
 
+--
 --
 -- Table structure for table `mtotacct`
 --
