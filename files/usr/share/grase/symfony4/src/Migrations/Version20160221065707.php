@@ -19,6 +19,8 @@ class Version20160221065707 extends AbstractMigration
     {
         $this->addSql('ALTER DATABASE CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
 
+        $this->addSql('ALTER TABLE radusergroup DROP FOREIGN KEY FK_569F584FB219A218');
+
         $this->addSql('ALTER TABLE radcheck
   MODIFY `id` INT AUTO_INCREMENT NOT NULL,
   MODIFY `UserName` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -128,6 +130,8 @@ class Version20160221065707 extends AbstractMigration
               MODIFY `VoucherGroup` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
               MODIFY `Description` varchar(300) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
               ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci');
+
+        $this->addSql('ALTER TABLE radusergroup ADD CONSTRAINT FK_569F584FB219A218 FOREIGN KEY (GroupName) REFERENCES groups (id)');
     }
 
     /**
