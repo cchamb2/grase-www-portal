@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit9fdfade162ca64ec0a98ec21f8b71f23
+class ComposerStaticInitf958b6a7e54a5acb3f094bb8069008a2
 {
     public static $files = array (
         '6e3fae29631ef280660b3cdad06f25a8' => __DIR__ . '/..' . '/symfony/deprecation-contracts/function.php',
@@ -154,8 +154,8 @@ class ComposerStaticInit9fdfade162ca64ec0a98ec21f8b71f23
         'phpDocumentor\\Reflection\\' => 
         array (
             0 => __DIR__ . '/..' . '/phpdocumentor/reflection-common/src',
-            1 => __DIR__ . '/..' . '/phpdocumentor/reflection-docblock/src',
-            2 => __DIR__ . '/..' . '/phpdocumentor/type-resolver/src',
+            1 => __DIR__ . '/..' . '/phpdocumentor/type-resolver/src',
+            2 => __DIR__ . '/..' . '/phpdocumentor/reflection-docblock/src',
         ),
         'Webmozart\\Assert\\' => 
         array (
@@ -491,8 +491,8 @@ class ComposerStaticInit9fdfade162ca64ec0a98ec21f8b71f23
         ),
         'Doctrine\\Common\\' => 
         array (
-            0 => __DIR__ . '/..' . '/doctrine/common/src',
-            1 => __DIR__ . '/..' . '/doctrine/event-manager/src',
+            0 => __DIR__ . '/..' . '/doctrine/event-manager/src',
+            1 => __DIR__ . '/..' . '/doctrine/common/src',
         ),
         'Doctrine\\Bundle\\MigrationsBundle\\' => 
         array (
@@ -525,8 +525,8 @@ class ComposerStaticInit9fdfade162ca64ec0a98ec21f8b71f23
         array (
             'Twig_Extensions_' => 
             array (
-                0 => __DIR__ . '/..' . '/pnz/twig-extension-number/lib',
-                1 => __DIR__ . '/..' . '/twig/extensions/lib',
+                0 => __DIR__ . '/..' . '/twig/extensions/lib',
+                1 => __DIR__ . '/..' . '/pnz/twig-extension-number/lib',
             ),
             'Twig_' => 
             array (
@@ -581,10 +581,10 @@ class ComposerStaticInit9fdfade162ca64ec0a98ec21f8b71f23
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit9fdfade162ca64ec0a98ec21f8b71f23::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit9fdfade162ca64ec0a98ec21f8b71f23::$prefixDirsPsr4;
-            $loader->prefixesPsr0 = ComposerStaticInit9fdfade162ca64ec0a98ec21f8b71f23::$prefixesPsr0;
-            $loader->classMap = ComposerStaticInit9fdfade162ca64ec0a98ec21f8b71f23::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInitf958b6a7e54a5acb3f094bb8069008a2::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInitf958b6a7e54a5acb3f094bb8069008a2::$prefixDirsPsr4;
+            $loader->prefixesPsr0 = ComposerStaticInitf958b6a7e54a5acb3f094bb8069008a2::$prefixesPsr0;
+            $loader->classMap = ComposerStaticInitf958b6a7e54a5acb3f094bb8069008a2::$classMap;
 
         }, null, ClassLoader::class);
     }

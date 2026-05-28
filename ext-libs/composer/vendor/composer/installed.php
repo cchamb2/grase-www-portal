@@ -3,7 +3,7 @@
         'name' => 'grase/grase-www-portal',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => '91e066f0fc48037a91da206bc99b78a73e60ca5d',
+        'reference' => '50c7cc13a359732b697205a0f3ea0f800da9f7ab',
         'type' => 'project',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -193,7 +193,7 @@
         'grase/grase-www-portal' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => '91e066f0fc48037a91da206bc99b78a73e60ca5d',
+            'reference' => '50c7cc13a359732b697205a0f3ea0f800da9f7ab',
             'type' => 'project',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
@@ -349,8 +349,8 @@
         'psr/log-implementation' => array(
             'dev_requirement' => false,
             'provided' => array(
-                0 => '3.0.0',
-                1 => '1.0|2.0|3.0',
+                0 => '1.0|2.0|3.0',
+                1 => '3.0.0',
             ),
         ),
         'psr/simple-cache-implementation' => array(

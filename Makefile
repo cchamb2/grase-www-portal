@@ -2,7 +2,7 @@ COMPOSER_FILES = files/usr/share/grase/symfony4/composer.json files/usr/share/gr
 JS_FILES = files/usr/share/grase/symfony4/public/build/
 VERSION = $(shell sed -n '/grase-www-portal/s/[^ ]* (//;s/).*//p;q' debian/changelog)
 
-all: js composer prod_env version
+all: prod_env composer js package_extlibs version
 #files/usr/share/grase/src/includes/constants.php: debian/changelog
 	chmod 0440 sudo/grase-www-portal
 
@@ -14,6 +14,8 @@ js:
 
 composer: prod_env
 	cd files/usr/share/grase/symfony4; composer install --no-dev
+
+package_extlibs:
 	mkdir -p ext-libs/composer
 	cp -r $(COMPOSER_FILES) ext-libs/composer/
 	rm -fr files/usr/share/grase/symfony4/vendor

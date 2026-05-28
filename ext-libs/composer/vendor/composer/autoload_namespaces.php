@@ -6,7 +6,7 @@ $vendorDir = dirname(__DIR__);
 $baseDir = dirname($vendorDir);
 
 return array(
-    'Twig_Extensions_' => array($vendorDir . '/pnz/twig-extension-number/lib', $vendorDir . '/twig/extensions/lib'),
+    'Twig_Extensions_' => array($vendorDir . '/twig/extensions/lib', $vendorDir . '/pnz/twig-extension-number/lib'),
     'Twig_' => array($vendorDir . '/twig/twig/lib'),
     'JsonpCallbackValidator' => array($vendorDir . '/willdurand/jsonp-callback-validator/src'),
 );
