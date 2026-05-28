@@ -40,7 +40,7 @@ class SystemUtils
     }
 
     /**
-     * Find all the NICs that are suitable as Hotspot WAN's. That is one with a gateway
+     * Find all the NICs that are suitable as Hotspot WANs. That is any interface with proven Internet access.
      *
      * @return NetworkInterface[]
      */
@@ -48,15 +48,38 @@ class SystemUtils
     {
         $this->populateNetworkInterfaces();
 
-        // Find the networkInterfaces that are suitable for a WAN
+        // Find interfaces that can prove Internet reachability.
         $potentialWanInterfaces = [];
         foreach ($this->networkInterfaces as $networkInterface) {
-            if ($networkInterface->gateway) {
+            if ($this->interfaceHasInternetAccess($networkInterface->iface)) {
                 $potentialWanInterfaces[$networkInterface->iface] = $networkInterface;
             }
         }
 
         return $potentialWanInterfaces;
+    }
+
+    /**
+     * Test whether an interface can reach the Internet.
+     *
+     * @param string|null $iface
+     *
+     * @return bool
+     */
+    private function interfaceHasInternetAccess($iface)
+    {
+        if (!$iface || !preg_match('/^[A-Za-z0-9_.:-]+$/', $iface)) {
+            return false;
+        }
+
+        foreach (['8.8.8.8', '8.8.4.4', '1.1.1.1'] as $target) {
+            exec(sprintf('ping -I %s -c 1 -W 2 %s >/dev/null 2>&1', escapeshellarg($iface), escapeshellarg($target)), $output, $exitCode);
+            if ($exitCode === 0) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
