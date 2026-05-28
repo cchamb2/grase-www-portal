@@ -69,16 +69,16 @@ class SystemInformation
     public static function discoverIPAddressAndNetmask($iface)
     {
         if (!$iface) {
-            return null;
+            return [null, null];
         }
         exec("ip -br address show $iface 2>/dev/null", $ipAndNetmask, $exitCode);
         if (0 !== $exitCode || sizeof($ipAndNetmask) === 0) {
-            return null;
+            return [null, null];
         }
         $ipAndNetmask = preg_split('/\s+/', $ipAndNetmask[0])[2];
 
         if ('' === $ipAndNetmask) {
-            return null;
+            return [null, null];
         }
         list($ip, $cidr) = explode('/', $ipAndNetmask);
         $netmask = GraseUtil::CIDRtoMask($cidr);
