@@ -1,0 +1,149 @@
+<?php //App__Entity__Radius__RadPostAuth__CLASSMETADATA__
+
+return [PHP_INT_MAX, new class() implements \Symfony\Component\Cache\Traits\CachedValueInterface { public function getValue(): mixed { return \Symfony\Component\VarExporter\Internal\Hydrator::hydrate(
+    $o = [
+        clone (($p = &\Symfony\Component\VarExporter\Internal\Registry::$prototypes)['Doctrine\\ORM\\Mapping\\ClassMetadata'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\ClassMetadata')),
+        clone ($p['Doctrine\\ORM\\Id\\IdentityGenerator'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Id\\IdentityGenerator')),
+    ],
+    null,
+    [
+        'stdClass' => [
+            'name' => [
+                'App\\Entity\\Radius\\RadPostAuth',
+            ],
+            'namespace' => [
+                'App\\Entity\\Radius',
+            ],
+            'rootEntityName' => [
+                'App\\Entity\\Radius\\RadPostAuth',
+            ],
+            'identifier' => [
+                [
+                    'id',
+                ],
+            ],
+            'generatorType' => [
+                4,
+            ],
+            'fieldMappings' => [
+                [
+                    'id' => [
+                        'fieldName' => 'id',
+                        'type' => 'integer',
+                        'scale' => null,
+                        'length' => null,
+                        'unique' => false,
+                        'nullable' => false,
+                        'precision' => null,
+                        'columnName' => 'id',
+                        'id' => true,
+                    ],
+                    'username' => [
+                        'fieldName' => 'username',
+                        'type' => 'string',
+                        'scale' => null,
+                        'length' => 64,
+                        'unique' => false,
+                        'nullable' => false,
+                        'precision' => null,
+                        'columnName' => 'username',
+                    ],
+                    'password' => [
+                        'fieldName' => 'password',
+                        'type' => 'string',
+                        'scale' => null,
+                        'length' => 64,
+                        'unique' => false,
+                        'nullable' => false,
+                        'precision' => null,
+                        'columnName' => 'pass',
+                    ],
+                    'reply' => [
+                        'fieldName' => 'reply',
+                        'type' => 'string',
+                        'scale' => null,
+                        'length' => 32,
+                        'unique' => false,
+                        'nullable' => false,
+                        'precision' => null,
+                        'columnName' => 'reply',
+                    ],
+                    'authDate' => [
+                        'fieldName' => 'authDate',
+                        'type' => 'datetime',
+                        'scale' => null,
+                        'length' => null,
+                        'unique' => false,
+                        'nullable' => false,
+                        'precision' => null,
+                        'columnName' => 'authdate',
+                    ],
+                    'serviceType' => [
+                        'fieldName' => 'serviceType',
+                        'type' => 'string',
+                        'scale' => null,
+                        'length' => 32,
+                        'unique' => false,
+                        'nullable' => true,
+                        'precision' => null,
+                        'columnName' => 'ServiceType',
+                    ],
+                    'framedIpAddress' => [
+                        'fieldName' => 'framedIpAddress',
+                        'type' => 'string',
+                        'scale' => null,
+                        'length' => 15,
+                        'unique' => false,
+                        'nullable' => true,
+                        'precision' => null,
+                        'columnName' => 'FramedIPAddress',
+                    ],
+                    'callingStationId' => [
+                        'fieldName' => 'callingStationId',
+                        'type' => 'string',
+                        'scale' => null,
+                        'length' => 50,
+                        'unique' => false,
+                        'nullable' => true,
+                        'precision' => null,
+                        'columnName' => 'CallingStationId',
+                    ],
+                ],
+            ],
+            'fieldNames' => [
+                [
+                    'id' => 'id',
+                    'username' => 'username',
+                    'pass' => 'password',
+                    'reply' => 'reply',
+                    'authdate' => 'authDate',
+                    'ServiceType' => 'serviceType',
+                    'FramedIPAddress' => 'framedIpAddress',
+                    'CallingStationId' => 'callingStationId',
+                ],
+            ],
+            'columnNames' => [
+                [
+                    'id' => 'id',
+                    'username' => 'username',
+                    'password' => 'pass',
+                    'reply' => 'reply',
+                    'authDate' => 'authdate',
+                    'serviceType' => 'ServiceType',
+                    'framedIpAddress' => 'FramedIPAddress',
+                    'callingStationId' => 'CallingStationId',
+                ],
+            ],
+            'table' => [
+                [
+                    'name' => 'radpostauth',
+                ],
+            ],
+            'idGenerator' => [
+                $o[1],
+            ],
+        ],
+    ],
+    $o[0],
+    []
+); } }];

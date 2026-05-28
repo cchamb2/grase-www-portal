@@ -1,0 +1,76 @@
+<?php //App%255CEntity%255CRadius%255CRadacct
+
+return [PHP_INT_MAX, new class() implements \Symfony\Component\Cache\Traits\CachedValueInterface { public function getValue(): mixed { return \Symfony\Component\VarExporter\Internal\Hydrator::hydrate(
+    $o = [
+        clone (($p = &\Symfony\Component\VarExporter\Internal\Registry::$prototypes)['Doctrine\\ORM\\Mapping\\Table'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\Table')),
+        clone ($p['Doctrine\\ORM\\Mapping\\Index'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\Index')),
+        clone $p['Doctrine\\ORM\\Mapping\\Index'],
+        clone $p['Doctrine\\ORM\\Mapping\\Index'],
+        clone $p['Doctrine\\ORM\\Mapping\\Index'],
+        clone $p['Doctrine\\ORM\\Mapping\\Index'],
+        clone $p['Doctrine\\ORM\\Mapping\\Index'],
+        clone ($p['Doctrine\\ORM\\Mapping\\UniqueConstraint'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\UniqueConstraint')),
+        clone ($p['Doctrine\\ORM\\Mapping\\Entity'] ?? \Symfony\Component\VarExporter\Internal\Registry::p('Doctrine\\ORM\\Mapping\\Entity')),
+    ],
+    null,
+    [
+        'stdClass' => [
+            'name' => [
+                'radacct',
+                'UserName',
+                'FramedIPAddress',
+                'AcctSessionId',
+                'AcctStartTime',
+                'AcctStopTime',
+                'NASIPAddress',
+                'acctuniqueid',
+            ],
+            'indexes' => [
+                [
+                    $o[1],
+                    $o[2],
+                    $o[3],
+                    $o[4],
+                    $o[5],
+                    $o[6],
+                ],
+            ],
+            'uniqueConstraints' => [
+                [
+                    $o[7],
+                ],
+            ],
+            'columns' => [
+                1 => [
+                    'UserName',
+                ],
+                [
+                    'FramedIPAddress',
+                ],
+                [
+                    'AcctSessionId',
+                ],
+                [
+                    'AcctStartTime',
+                ],
+                [
+                    'AcctStopTime',
+                ],
+                [
+                    'NASIPAddress',
+                ],
+                [
+                    'acctuniqueid',
+                ],
+            ],
+            'repositoryClass' => [
+                8 => 'App\\Entity\\Radius\\RadacctRepository',
+            ],
+        ],
+    ],
+    [
+        $o[0],
+        $o[8],
+    ],
+    []
+); } }];

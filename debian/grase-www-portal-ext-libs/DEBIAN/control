@@ -1,0 +1,15 @@
+Package: grase-www-portal-ext-libs
+Source: grase-www-portal
+Version: 4.0.0
+Architecture: all
+Maintainer: Tim White <tim@grasehotspot.org>
+Installed-Size: 91519
+Section: net
+Priority: extra
+Homepage: http://grasehotspot.org/
+Description: External Libraries for the GRASE Hotspot System
+ The GRASE Hotspot System binds together CoovaChilli, Freeradius, MySQL,
+ and other systems as well as providing an administrative frontend to managing
+ users and other hotspot related tasks.
+ .
+ This package provides the external libraries for the portal webapps

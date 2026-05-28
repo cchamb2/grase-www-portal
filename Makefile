@@ -9,7 +9,7 @@ all: js composer prod_env version
 # JS doesn't end up in ext-libs due to webpack compiling it all into our own thing
 js:
 	cd files/usr/share/grase/symfony4; bin/console bazinga:js-translation:dump --format=js --merge-domains assets/js/bazinga
-	cd files/usr/share/grase/symfony4; yarn; yarn encore prod
+	cd files/usr/share/grase/symfony4; yarnpkg; yarnpkg encore prod
 	rm -fr files/usr/share/grase/symfony4/node_modules
 
 composer: prod_env
