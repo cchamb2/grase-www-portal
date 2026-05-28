@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "741c446f7c876bc88398457f4b2d4cd9",
+    "content-hash": "df6ac2ff01fe26c7e8c40dde52db3cc7",
     "packages": [
         {
             "name": "api-platform/core",
@@ -175,7 +175,7 @@
             "dist": {
                 "type": "path",
                 "url": "/home/charles/src/pd-menu",
-                "reference": "925f0dc189f0f2ce47ee069adec81cd49ee959dd"
+                "reference": "77a54caed1e7933214f139409e4601cd417c192a"
             },
             "require": {
                 "php": "^8.2",
@@ -205,7 +205,7 @@
                 "symfony-menu"
             ],
             "transport-options": {
-                "symlink": true,
+                "symlink": false,
                 "relative": false
             }
         },

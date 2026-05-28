@@ -6,7 +6,7 @@
             "type": "path",
             "url": "/home/charles/src/pd-menu",
             "options": {
-                "symlink": true
+                "symlink": false
             }
         }
     ],
