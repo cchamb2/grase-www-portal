@@ -838,13 +838,13 @@
     <unit id="KjJ7d_u" name="grase.command.first-run.setup-lan.no-available-lan-interfaces.error">
       <segment>
         <source>grase.command.first-run.setup-lan.no-available-lan-interfaces.error</source>
-        <target>No available LAN interfaces detected. Interfaces must not be managed by network manager. Run (replace enp1s0 with your LAN interface) `nmcli device set enp1s0 managed no` to prevent network manager from managing the LAN device that the hotspot will run on.</target>
+        <target>No LAN interface was automatically selected. The package installation can continue, but the captive portal will not serve client devices until a LAN interface is configured in Network Settings.</target>
       </segment>
     </unit>
     <unit id="n5rO5fH" name="grase.command.first-run.setup-lan.no-available-lan-interfaces.manual-input">
       <segment>
         <source>grase.command.first-run.setup-lan.no-available-lan-interfaces.manual-input</source>
-        <target>Manually enter a LAN interface or leave blank to skip. The Hotspot will not work without a LAN interface</target>
+        <target>Manually enter a LAN interface, or leave blank to configure it later in Network Settings.</target>
       </segment>
     </unit>
     <unit id="5jVCjmi" name="grase.command.first-run.setup-lan.no-available-lan-interfaces.no-change">
