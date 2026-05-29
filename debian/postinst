@@ -33,7 +33,9 @@ call_cron(){ # Call cron so certain upgrades can occur
 fix_dir_perms(){
     chgrp www-data -R /usr/share/grase/symfony4/var/ || true
     chmod ag+rw -R /usr/share/grase/symfony4/var/ >/dev/null 2>&1 || true
-    chmod ag+rw /usr/share/grase/www/images || true
+    if [ -d /usr/share/grase/www/images ]; then
+        chmod ag+rw /usr/share/grase/www/images || true
+    fi
 
 }
 
