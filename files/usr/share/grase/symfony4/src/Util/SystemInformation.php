@@ -75,9 +75,10 @@ class SystemInformation
         if (0 !== $exitCode || sizeof($ipAndNetmask) === 0) {
             return [null, null];
         }
-        $ipAndNetmask = preg_split('/\s+/', $ipAndNetmask[0])[2];
+        $ipAddressParts = preg_split('/\s+/', $ipAndNetmask[0]);
+        $ipAndNetmask = $ipAddressParts[2] ?? null;
 
-        if ('' === $ipAndNetmask) {
+        if (!$ipAndNetmask || !str_contains($ipAndNetmask, '/')) {
             return [null, null];
         }
         list($ip, $cidr) = explode('/', $ipAndNetmask);
