@@ -157,11 +157,6 @@ class GraseFirstRunCommand extends Command
     }
 
     /**
-     * Setup WAN NIC
-     *
-     * @param OutputStyle $io
-     */
-    /**
      * Automatically configure networking when deployment assumptions are met.
      *
      * @param OutputStyle $io
