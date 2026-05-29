@@ -92,6 +92,7 @@ class GraseFirstRunCommand extends Command
             ->addOption('lan-if', null, InputOption::VALUE_REQUIRED, 'LAN Network Interface')
             ->addOption('wan-if', null, InputOption::VALUE_REQUIRED, 'WAN Network Interface')
             ->addOption('random-admin-password', null, InputOption::VALUE_NONE, 'Generate a random password for the admin user instead of prompting for a password')
+            ->addOption('exit-code-on-skip', null, InputOption::VALUE_NONE, 'Return exit code 2 when the first-run wizard has already completed')
 
         ;
     }
@@ -107,11 +108,13 @@ class GraseFirstRunCommand extends Command
 
         if ($this->firstRunWizardVersion < self::WIZARD_VERSION || $input->getOption('force')) {
             $this->runWizard($io, $input);
-        } else {
-            $io->warning($this->translator->trans('grase.command.first-run.skipping'));
+
+            return 0;
         }
 
-        return 0;
+        $io->text($this->translator->trans('grase.command.first-run.skipping'));
+
+        return $input->getOption('exit-code-on-skip') ? 2 : 0;
     }
 
     /**
@@ -150,8 +153,14 @@ class GraseFirstRunCommand extends Command
     protected function setLocale(OutputStyle $io)
     {
         $currentLocale = $this->translator->getLocale();
-        $newLocale = $io->ask($this->translator->trans('grase.command.first-run.locale.%current%', ['current' => $currentLocale]), $currentLocale);
-        if ($newLocale !== $currentLocale) {
+        $availableLocales = $this->getAvailableLocales();
+
+        $io->text($this->translator->trans('grase.command.first-run.locale.current', ['current' => $currentLocale]));
+        $io->text($this->translator->trans('grase.command.first-run.locale.available', ['available' => implode(', ', $availableLocales)]));
+
+        $newLocale = $io->ask($this->translator->trans('grase.command.first-run.locale.choose'), $currentLocale);
+
+        if ($newLocale !== $currentLocale && in_array($newLocale, $availableLocales, true)) {
             $this->translator->setLocale($newLocale);
         }
     }
@@ -428,7 +437,9 @@ class GraseFirstRunCommand extends Command
         // Find out if we already have an admin user
         $adminUser = $this->em->getRepository(User::class)->find('admin');
         // If we already have an admin user, check first (unless it's from an upgrade pre 4.0)
-        if ($adminUser && $this->firstRunWizardVersion >= 4.0 && !$randomAdminPassword && !$io->confirm($this->translator->trans('grase.command.first-run.admin-reset.confirm'), false)) {
+        if ($adminUser && $this->firstRunWizardVersion >= 4.0 && !$randomAdminPassword && !$this->askYesNo($this->translator->trans('grase.command.first-run.admin-reset.confirm'), false)) {
+            $io->text($this->translator->trans('grase.command.first-run.admin-reset.unchanged'));
+
             return 0;
         }
 
@@ -469,6 +480,54 @@ class GraseFirstRunCommand extends Command
         $io->success($this->translator->trans('grase.command.first-run.admin-reset.success'));
 
         return 1;
+    }
+
+    /**
+     * Ask a simple yes/no question without Symfony's interactive question helper.
+     *
+     * @param string $question
+     * @param bool   $default
+     *
+     * @return bool
+     */
+    private function askYesNo(string $question, bool $default = false): bool
+    {
+        $suffix = $default ? ' [Y/n]: ' : ' [y/N]: ';
+        fwrite(STDOUT, $question . $suffix);
+
+        $answer = fgets(STDIN);
+        if ($answer === false) {
+            return $default;
+        }
+
+        $answer = strtolower(trim($answer));
+
+        if ($answer === '') {
+            return $default;
+        }
+
+        return in_array($answer, ['y', 'yes'], true);
+    }
+
+    /**
+     * Return installed wizard translation locales.
+     *
+     * @return array
+     */
+    private function getAvailableLocales(): array
+    {
+        $translationFiles = glob(dirname(__DIR__, 2) . '/translations/messages+intl-icu.*.xlf') ?: [];
+        $locales = [];
+
+        foreach ($translationFiles as $translationFile) {
+            if (preg_match('/messages\+intl-icu\.([^.]+)\.xlf$/', $translationFile, $matches)) {
+                $locales[] = $matches[1];
+            }
+        }
+
+        sort($locales);
+
+        return $locales ?: [$this->translator->getLocale()];
     }
 
     /**

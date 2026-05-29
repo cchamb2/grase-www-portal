@@ -730,7 +730,13 @@
     <unit id="1reAlIu" name="grase.command.first-run.skipping">
       <segment>
         <source>grase.command.first-run.skipping</source>
-        <target>First run wizard has already run. Please use --force to force run it if you wish to rerun it.</target>
+        <target>First run wizard has already run. Setup was not changed.</target>
+      </segment>
+    </unit>
+    <unit id="firstRunRerunConfirm" name="grase.command.first-run.rerun-confirm">
+      <segment>
+        <source>grase.command.first-run.rerun-confirm</source>
+        <target>First run wizard has already run. Run setup again?</target>
       </segment>
     </unit>
     <unit id="8iRUP_H" name="grase.command.first-run.admin-reset.confirm">
@@ -779,6 +785,30 @@
       <segment>
         <source>grase.command.first-run.admin-reset.random</source>
         <target>Admin user password has been set to: {password}</target>
+      </segment>
+    </unit>
+    <unit id="adminResetUnchanged" name="grase.command.first-run.admin-reset.unchanged">
+      <segment>
+        <source>grase.command.first-run.admin-reset.unchanged</source>
+        <target>Admin password was not changed.</target>
+      </segment>
+    </unit>
+    <unit id="localeCurrent" name="grase.command.first-run.locale.current">
+      <segment>
+        <source>grase.command.first-run.locale.current</source>
+        <target>Current system locale: {current}</target>
+      </segment>
+    </unit>
+    <unit id="localeAvailable" name="grase.command.first-run.locale.available">
+      <segment>
+        <source>grase.command.first-run.locale.available</source>
+        <target>Available installed languages/locales: {available}</target>
+      </segment>
+    </unit>
+    <unit id="localeChoose" name="grase.command.first-run.locale.choose">
+      <segment>
+        <source>grase.command.first-run.locale.choose</source>
+        <target>Enter locale to use, or press Enter to keep the current locale</target>
       </segment>
     </unit>
     <unit id="vx4a5nw" name="grase.command.first-run.locale.%current%">

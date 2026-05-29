@@ -76,13 +76,27 @@ fix_settings
 #       /etc/init.d/apache2 restart 3>&- || true
 #fi
 
-# Display message about first-run wizard
-printf '%*s\n' "${COLUMNS:-$(tput cols)}" '' | tr ' ' '='
-cat <<"EOF"
-If this is the first time running the Grase Hotspot Install
-please run the first-run wizard to get started:
-  sudo -u www-data /usr/share/grase/symfony4/bin/console grase:first-run
-EOF
-printf '%*s\n' "${COLUMNS:-$(tput cols)}" '' | tr ' ' '='
+# Run first-run wizard automatically after package configuration
+if [ -x /usr/share/grase/symfony4/bin/console ]; then
+    set +e
+    runuser -u www-data -- /usr/share/grase/symfony4/bin/console grase:first-run --exit-code-on-skip
+    first_run_status=$?
+    set -e
+
+    if [ "$first_run_status" -eq 2 ]; then
+        if [ -r /dev/tty ] && [ -w /dev/tty ]; then
+            printf 'Run first-run setup again? [y/N]: ' > /dev/tty
+            read first_run_answer < /dev/tty || first_run_answer=
+            case "$first_run_answer" in
+                y|Y|yes|YES|Yes)
+                    runuser -u www-data -- /usr/share/grase/symfony4/bin/console grase:first-run --force < /dev/tty || true
+                    ;;
+                *)
+                    printf 'First-run setup was not changed.\n' > /dev/tty
+                    ;;
+            esac
+        fi
+    fi
+fi
 
 exit 0
