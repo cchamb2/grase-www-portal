@@ -126,11 +126,9 @@ class GraseFirstRunCommand extends Command
         // Set language
         $this->setLocale($io);
 
-        // WAN interface
-        $this->setupWAN($io);
-        // LAN interface
-        $this->setupLAN($io);
-        // IP Address for LAN
+        // Network setup
+        $this->autoSetupNetwork($io);
+
         // Set admin password
         $this->setAdminPassword($io, $input);
 
@@ -163,6 +161,88 @@ class GraseFirstRunCommand extends Command
      *
      * @param OutputStyle $io
      */
+    /**
+     * Automatically configure networking when deployment assumptions are met.
+     *
+     * @param OutputStyle $io
+     */
+    protected function autoSetupNetwork(OutputStyle $io)
+    {
+        $io->title($this->translator->trans('grase.command.first-run.setup-network.title'));
+
+        $interfaces = $this->systemUtils->getDiscoveredNetworkInterfaces();
+        $wanInterfaces = $this->systemUtils->getPotentialWanNetworkInterfaces();
+
+        if (sizeof($interfaces) !== 2 || sizeof($wanInterfaces) !== 1) {
+            $io->warning($this->translator->trans('grase.command.first-run.setup-network.manual-required'));
+
+            return;
+        }
+
+        $wanInterface = reset($wanInterfaces);
+        $lanInterfaces = array_filter($interfaces, function ($interface) use ($wanInterface) {
+            return $interface->iface !== $wanInterface->iface;
+        });
+        $lanInterface = reset($lanInterfaces);
+
+        if (!$lanInterface) {
+            $io->warning($this->translator->trans('grase.command.first-run.setup-network.manual-required'));
+
+            return;
+        }
+
+        $wanInterfaceSetting = $this->settingsUtils->getSetting(Setting::NETWORK_WAN_INTERFACE);
+        if (!$wanInterfaceSetting) {
+            $wanInterfaceSetting = new Setting(Setting::NETWORK_WAN_INTERFACE);
+        }
+        $this->settingsUtils->updateSetting($wanInterfaceSetting, $wanInterface->iface);
+
+        $lanInterfaceSetting = $this->settingsUtils->getSetting(Setting::NETWORK_LAN_INTERFACE);
+        if (!$lanInterfaceSetting) {
+            $lanInterfaceSetting = new Setting(Setting::NETWORK_LAN_INTERFACE);
+        }
+        $this->settingsUtils->updateSetting($lanInterfaceSetting, $lanInterface->iface);
+
+        $lanIpSetting = $this->settingsUtils->getSetting(Setting::NETWORK_LAN_IP);
+        if (!$lanIpSetting) {
+            $lanIpSetting = new Setting(Setting::NETWORK_LAN_IP);
+        }
+
+        $lanMaskSetting = $this->settingsUtils->getSetting(Setting::NETWORK_LAN_MASK);
+        if (!$lanMaskSetting) {
+            $lanMaskSetting = new Setting(Setting::NETWORK_LAN_MASK);
+        }
+
+        [$lanIp, $lanMask] = $this->getDefaultCaptivePortalNetwork();
+        $this->settingsUtils->updateSetting($lanIpSetting, $lanIp);
+        $this->settingsUtils->updateSetting($lanMaskSetting, $lanMask);
+
+        $io->success($this->translator->trans(
+            'grase.command.first-run.setup-network.autoconfigured',
+            ['wan' => $wanInterface->iface, 'lan' => $lanInterface->iface, 'ip' => $lanIp, 'mask' => $lanMask]
+        ));
+    }
+
+    /**
+     * Choose a captive portal LAN network that is not already routed.
+     *
+     * @return array
+     */
+    private function getDefaultCaptivePortalNetwork()
+    {
+        $routes = shell_exec('ip route 2>/dev/null') ?: '';
+
+        if (!str_contains($routes, '10.0.0.0/24')) {
+            return ['10.0.0.1', '255.255.255.0'];
+        }
+
+        if (!str_contains($routes, '192.168.0.0/24')) {
+            return ['192.168.0.1', '255.255.255.0'];
+        }
+
+        return ['10.0.0.1', '255.255.255.0'];
+    }
+
     protected function setupWAN(OutputStyle $io)
     {
         $io->title($this->translator->trans('grase.command.first-run.setup-wan.title'));

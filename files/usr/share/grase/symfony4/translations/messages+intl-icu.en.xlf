@@ -787,6 +787,24 @@
         <target>The current locale is set to {current}. Please enter the locale you wish to run this wizard in</target>
       </segment>
     </unit>
+    <unit id="autoNetTitle" name="grase.command.first-run.setup-network.title">
+      <segment>
+        <source>grase.command.first-run.setup-network.title</source>
+        <target>Network Auto-Configuration</target>
+      </segment>
+    </unit>
+    <unit id="autoNetManual" name="grase.command.first-run.setup-network.manual-required">
+      <segment>
+        <source>grase.command.first-run.setup-network.manual-required</source>
+        <target>Automatic network setup requires exactly two network interfaces, with exactly one having Internet access. Installation can continue, but hotspot networking must be completed in Network Settings.</target>
+      </segment>
+    </unit>
+    <unit id="autoNetSuccess" name="grase.command.first-run.setup-network.autoconfigured">
+      <segment>
+        <source>grase.command.first-run.setup-network.autoconfigured</source>
+        <target>Network settings configured automatically: WAN {wan}, LAN {lan}, captive portal gateway {ip}/{mask}</target>
+      </segment>
+    </unit>
     <unit id="sy.jY7C" name="grase.command.first-run.setup-wan.title">
       <segment>
         <source>grase.command.first-run.setup-wan.title</source>
