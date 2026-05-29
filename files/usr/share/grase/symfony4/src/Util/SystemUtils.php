@@ -19,6 +19,18 @@ class SystemUtils
     private $networkInterfaces;
 
     /**
+     * Return all discovered network interfaces that are relevant to hotspot configuration.
+     *
+     * @return NetworkInterface[]
+     */
+    public function getDiscoveredNetworkInterfaces()
+    {
+        $this->populateNetworkInterfaces();
+
+        return $this->networkInterfaces;
+    }
+
+    /**
      * Find all the NICs that are suitable as Hotspot LANs. That is any discovered interface without a gateway.
      *
      * @return NetworkInterface[]
