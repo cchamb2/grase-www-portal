@@ -1,8 +1,7 @@
 {% extends '@PdMenu/Default/menuBase.html.twig' %}
 
-{# Begin Menu #}
 {% block menu_begin %}
-    <ul id="{{ menu.id }}" {{ arrayToAttr(menu.childAttr, {'class': 'nav'}, options) }} data-widget="treeview" role="menu" data-accordion="false">
+    <ul id="{{ menu.id }}">
         {% for depth in menu.child %}
             {% set menu = depth %}
             {{ block('menu_item') }}
@@ -10,35 +9,25 @@
     </ul>
 {% endblock %}
 
-{# Create Menu Item #}
 {% block menu_item %}
-    <li {{ arrayToAttr(menu.listAttr, [], options) }}>
-        {# Create Link #}
-        {% if menu.link %}
-            <a href="{{ menu.link }}" {{ arrayToAttr(menu.linkAttr, [], options) }}>
-                {% if menu.extra('label_icon') %}
-                    {{ options.iconTemplate|replace({ 'itext': menu.extra('label_icon') })|raw }}
-                {% endif %}
-                <p {{ arrayToAttr(menu.labelAttr, [], options) }}>
-                    {{ menu.extra('label_translate', true) ? menu.label|trans([], options.trans_domain)|raw : menu.label|raw }}
-                </p>
-                {{ menu.labelAfterHtml|raw }}
+    {% set is_header = 'nav-header' in menu.listAttr.class|default('') %}
+    <li>
+        {% if is_header %}
+            <span class="classic-menu-header">
+                {{ menu.extra('label_translate', true) ? menu.label|trans([], options.trans_domain)|raw : menu.label|raw }}
+            </span>
+        {% elseif menu.link %}
+            <a href="{{ menu.link }}" class="{% if menu.linkAttr.class is defined and options.currentClass in menu.linkAttr.class %}active{% endif %}">
+                {{ menu.extra('label_translate', true) ? menu.label|trans([], options.trans_domain)|raw : menu.label|raw }}
             </a>
-            {{ menu.linkAfterHtml|raw }}
         {% else %}
-            {% if menu.extra('label_icon') %}
-                {{ options.iconTemplate|replace({ 'itext': menu.extra('label_icon') })|raw }}
-            {% endif %}
-            <p {{ arrayToAttr(menu.labelAttr, [], options) }}>
-                    {{ menu.extra('label_translate', true) ? menu.label|trans([], options.trans_domain)|raw : menu.label|raw }}
-            </p>
-            {{ menu.labelAfterHtml|raw }}
-            {{ menu.linkAfterHtml|raw }}
+            <span class="classic-menu-header">
+                {{ menu.extra('label_translate', true) ? menu.label|trans([], options.trans_domain)|raw : menu.label|raw }}
+            </span>
         {% endif %}
 
-        {# Create Dropdown #}
         {% if menu.child|length %}
-            <ul {{ arrayToAttr(menu.childAttr, [], options) }}>
+            <ul>
                 {% for depth in menu.child %}
                     {% set menu = depth %}
                     {{ block('menu_item') }}

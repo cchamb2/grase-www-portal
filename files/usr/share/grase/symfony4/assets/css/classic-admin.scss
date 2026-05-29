@@ -1,0 +1,160 @@
+/*
+ * Classic GRASE admin shell restoration.
+ * Goal: preserve the compact appliance-style workflow while keeping Symfony/Twig.
+ */
+
+body.classic-admin {
+  color: #0a57a9;
+  background: #fff;
+  margin: 0;
+  padding: 0;
+  font-family: "Lucida Grande", Tahoma, Arial, Verdana, sans-serif;
+  font-size: 13px;
+}
+
+body.classic-admin #page {
+  padding: 0 1em 1em;
+}
+
+body.classic-admin #topbar h1 {
+  margin: 0.2em 0 0.5em;
+  font-size: 1.7em;
+  font-weight: bold;
+}
+
+body.classic-admin #sidebar {
+  width: 12em;
+  float: left;
+  min-height: 100%;
+}
+
+body.classic-admin #pagecontent {
+  margin: 1em 1em 1em 13em;
+  width: auto;
+}
+
+body.classic-admin #menucontainer {
+  width: 10em;
+}
+
+body.classic-admin #classic-menubar ul {
+  list-style: none outside none;
+  padding: 0;
+  margin: 0;
+}
+
+body.classic-admin #classic-menubar li {
+  display: block;
+  padding: 0;
+  margin: 0 0 0.25em;
+}
+
+body.classic-admin #classic-menubar a,
+body.classic-admin #classic-menubar .classic-menu-header {
+  display: block;
+  width: 10em;
+  margin: 0;
+  padding: 0.25em 0.4em 0.25em 1em;
+  text-decoration: none;
+  color: #0a57a9;
+  border: 1px solid #c5dbec;
+  background: #dfeffc;
+}
+
+body.classic-admin #classic-menubar .classic-menu-header {
+  font-style: italic;
+  font-weight: bold;
+  background: #f2f5f7;
+  color: #565656;
+}
+
+body.classic-admin #classic-menubar a.active,
+body.classic-admin #classic-menubar a:hover {
+  background: #6299c5;
+  border-color: #6299c5;
+  color: #fff;
+}
+
+body.classic-admin #classic-menubar ul ul {
+  margin: 0.25em 0 0.5em 0.75em;
+}
+
+body.classic-admin table {
+  table-layout: fixed;
+  width: 100%;
+  word-wrap: break-word;
+}
+
+body.classic-admin table td,
+body.classic-admin table th {
+  text-align: left;
+  padding: 0.3em;
+  line-height: 1.5;
+}
+
+body.classic-admin table th {
+  padding: 0.1em 0.5em;
+  font-size: 120%;
+  font-weight: bolder;
+  background: #deedf7;
+}
+
+body.classic-admin table td.title {
+  padding-left: 2em;
+  padding-right: 1em;
+}
+
+body.classic-admin .content,
+body.classic-admin .content-header {
+  padding: 0;
+  margin: 0;
+}
+
+body.classic-admin .container-fluid,
+body.classic-admin .row,
+body.classic-admin .col-lg-6,
+body.classic-admin .col-xs-12 {
+  padding: 0;
+  margin: 0;
+  max-width: none;
+}
+
+body.classic-admin .card,
+body.classic-admin .box {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  margin-bottom: 1em;
+}
+
+body.classic-admin .card-header,
+body.classic-admin .box-header {
+  padding: 0.2em 0;
+  background: transparent;
+  border: 0;
+}
+
+body.classic-admin .card-body,
+body.classic-admin .box-body {
+  padding: 0;
+}
+
+body.classic-admin .main-footer,
+body.classic-admin #return {
+  clear: both;
+  margin-left: 13em;
+  padding-top: 1em;
+  text-align: center;
+  font-size: 90%;
+  color: #565656;
+}
+
+body.classic-admin #logo {
+  background: url('../images/grase.png') bottom left no-repeat;
+  position: fixed;
+  bottom: 0;
+  left: 30px;
+  height: 240px;
+  width: 160px;
+  z-index: -1;
+}
