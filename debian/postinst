@@ -61,6 +61,12 @@ fix_settings(){
     runuser -u www-data -- env APP_ENV=prod APP_DEBUG=0 /usr/share/grase/symfony4/bin/console grase:settings-validate || true
 }
 
+enable_chilli_boot(){
+    if [ -x /etc/init.d/chilli ] && command -v update-rc.d >/dev/null 2>&1; then
+        update-rc.d chilli defaults >/dev/null 2>&1 || true
+    fi
+}
+
 #DEBHELPER#
 
 if dpkg-maintscript-helper supports rm_conffile 2>/dev/null; then
@@ -75,6 +81,8 @@ run_migrations
 prod_cache
 
 fix_settings
+
+enable_chilli_boot
 
 #a2enmod rewrite || true
 #a2enmod headers || true
