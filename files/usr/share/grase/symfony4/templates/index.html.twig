@@ -4,51 +4,25 @@
     {% trans %}grase.status.title{% endtrans %}
 {% endblock page_title %}
 
-{% block page_subtitle %}
-{% endblock page_subtitle %}
-
 {% block stylesheets %}
     {% if netdataEnabled %}
     <script>var netdataNoBootstrap = true;</script>
-    {# TODO make this pull from the current Grase server, through an Apache proxy #}
     <script type="text/javascript" src="http://localhost:19999/dashboard.js"></script>
-    {# dashboard.js loads CSS that breaks ours, so we need to let CSS do it's thing and load dashboard.css first,
-       followed by our styles so our styles win
-    #}
     {% endif %}
     {{ parent() }}
 {% endblock stylesheets %}
 
-
-{% block content_header %}
-    <h1>{% trans %}grase.status.title{% endtrans %}</h1>
-{% endblock %}
-
 {% block content %}
-    <div class="container-fluid">
-        <div class="row">
-            <div class="col-lg-6">
-                <div class="card">
-                    {{ block('status_table') }}
-                </div>
-            </div>
-            {% if netdataEnabled %}
-            <div class="col-lg-6">
-                <div class="card">
-                    {{ block('netdata') }}
-                </div>
-            </div>
-            {% endif %}
-        </div>
-    </div>
+    {{ block('status_table') }}
 
+    {% if netdataEnabled %}
+        {{ block('netdata') }}
+    {% endif %}
 {% endblock %}
 
 {% block status_table %}
-    <div class="card-header">
-        <h3 class="card-title">{% trans %}grase.status.card.systeminfo.title{% endtrans %}</h3>
-    </div>
-    <div class="card-body p-0">
+    <h3>{% trans %}grase.status.card.systeminfo.title{% endtrans %}</h3>
+
     <table id="groupsTable" class="table table-bordered table-hover">
         <tbody>
         <tr>
@@ -58,44 +32,35 @@
             <td class="title">{% trans %}grase.status.card.model_name{% endtrans %}</td>
             <td colspan="2">{{ applicationName }}</td>
         </tr>
-
         <tr>
             <td class="title">{% trans %}grase.status.card.hostname{% endtrans %}</td>
             <td colspan="2">{{ systemInfo.hostname }}</td>
         </tr>
-
         <tr>
             <td class="title">{% trans %}grase.status.card.httpserver{% endtrans %}</td>
             <td colspan="2">{{ systemInfo.httpd.software }} via {{ systemInfo.httpd.gateway }}</td>
         </tr>
-
-
         <tr>
             <td class="title">{% trans %}grase.status.card.uptime{% endtrans %}</td>
             <td colspan="2">{{ systemInfo.uptime }}</td>
         </tr>
-
         <tr>
             <td class="title">{% trans %}grase.status.card.current_time{% endtrans %}</td>
             <td>{{ "now"|date('r') }}</td>
             <td></td>
         </tr>
-
         <tr>
             <td class="title">{% trans %}grase.status.card.hardware_version{% endtrans %}</td>
             <td colspan="2">{{ systemInfo.cpu.model }} @{{ systemInfo.cpu.speed }}MHz</td>
         </tr>
-
         <tr>
             <td class="title">{% trans %}grase.status.card.app_version{% endtrans %}</td>
-            <td colspan="2">{{ '0.0.0-dev' }}</td>
+            <td colspan="2">{{ applicationVersion|trim }}</td>
         </tr>
-
         <tr>
             <td class="title">{% trans %}grase.status.card.app_url{% endtrans %}</td>
             <td colspan="2"><a href="https://grasehotspot.org">GRASE Hotspot</a></td>
         </tr>
-
 
         <tr>
             <th class="header" colspan="3">{% trans %}grase.status.card.header.lan{% endtrans %}</th>
@@ -150,23 +115,18 @@
         </tr>
         </tbody>
     </table>
-    </div>
 {% endblock %}
 
 {% block netdata %}
-    <div class="card-header">
-        <h3 class="card-title">Netdata</h3>
-    </div>
-    <div class="card-body">
-        <div class="tab-content">
+    <h3>Netdata</h3>
 
+    <div class="tab-content">
         <div data-netdata="system.cpu"
              data-chart-library="gauge"
              data-width="25%"
              data-after="-300"
              data-points="150"
-             data-units="%"
-        >
+             data-units="%">
         </div>
         <div data-netdata="system.ram"
              data-dimensions="used|buffers|active|wired"
@@ -176,18 +136,15 @@
              data-units="%"
              data-width="25%"
              data-after="-300"
-             data-points="150"
-        >
+             data-points="150">
         </div>
         <div data-netdata="system.net"
              data-after="-300"
-             data-before="0"
-        ></div>
-            <div data-netdata="system.ip"
-                 data-after="-300"
-                 data-before="0"
-            ></div>
-
+             data-before="0">
+        </div>
+        <div data-netdata="system.ip"
+             data-after="-300"
+             data-before="0">
         </div>
     </div>
 {% endblock netdata %}

@@ -706,25 +706,25 @@
     <unit id="xMxllMW" name="grase.searchResults.title">
       <segment>
         <source>grase.searchResults.title</source>
-        <target>__grase.searchResults.title</target>
+        <target>Search Results</target>
       </segment>
     </unit>
     <unit id="4LUCYvy" name="grase.searchResults.title.users">
       <segment>
         <source>grase.searchResults.title.users</source>
-        <target>__grase.searchResults.title.users</target>
+        <target>Users</target>
       </segment>
     </unit>
     <unit id="kq8jGYd" name="grase.table.header.username">
       <segment>
         <source>grase.table.header.username</source>
-        <target>__grase.table.header.username</target>
+        <target>Username</target>
       </segment>
     </unit>
     <unit id="7jcGESV" name="grase.searchResults.title.groups">
       <segment>
         <source>grase.searchResults.title.groups</source>
-        <target>__grase.searchResults.title.groups</target>
+        <target>Groups</target>
       </segment>
     </unit>
     <unit id="1reAlIu" name="grase.command.first-run.skipping">
@@ -955,6 +955,12 @@
         <target>Network settings saved</target>
       </segment>
     </unit>
+    <unit id="dnsmasqWarning001" name="grase.network-settings.save_warning_dnsmasq">
+      <segment>
+        <source>grase.network-settings.save_warning_dnsmasq</source>
+        <target>Network settings were saved, but dnsmasq configuration could not be updated.</target>
+      </segment>
+    </unit>
     <unit id="5rXnwOV" name="grase.network-settings.title">
       <segment>
         <source>grase.network-settings.title</source>
@@ -981,6 +987,84 @@
           <code>sudo -u www-data /usr/share/grase/symfony4/bin/console grase:first-run</code>
           Login may not be possible until this has been run.
            ]]></target>
+      </segment>
+    </unit>
+    <unit id="ufPzGfU" name="Sign in to access the Admin area">
+      <segment>
+        <source>Sign in to access the Admin area</source>
+        <target>Sign in to access the Admin area</target>
+      </segment>
+    </unit>
+    <unit id="gu1mkQD" name="Sign In">
+      <segment>
+        <source>Sign In</source>
+        <target>Sign In</target>
+      </segment>
+    </unit>
+    <unit id="z5SWt4L" name="Free Login">
+      <segment>
+        <source>Free Login</source>
+        <target>Free Login</target>
+      </segment>
+    </unit>
+    <unit id="wszfjHl" name="Voucher Login">
+      <segment>
+        <source>Voucher Login</source>
+        <target>Voucher Login</target>
+      </segment>
+    </unit>
+    <unit id="jkimkpo" name="Admin Login">
+      <segment>
+        <source>Admin Login</source>
+        <target>Admin Login</target>
+      </segment>
+    </unit>
+    <unit id="nXP4L3i" name="Go">
+      <segment>
+        <source>Go</source>
+        <target>Go</target>
+      </segment>
+    </unit>
+    <unit id="PC9IT5A" name="Username or group">
+      <segment>
+        <source>Username or group</source>
+        <target>Username or group</target>
+      </segment>
+    </unit>
+    <unit id="41PUej7" name="Username">
+      <segment>
+        <source>Username</source>
+        <target>Username</target>
+      </segment>
+    </unit>
+    <unit id="R5sAKTs" name="Password">
+      <segment>
+        <source>Password</source>
+        <target>Password</target>
+      </segment>
+    </unit>
+    <unit id="REFLFWZ" name="Login">
+      <segment>
+        <source>Login</source>
+        <target>Login</target>
+      </segment>
+    </unit>
+    <unit id="aEjzCqN" name="Logout">
+      <segment>
+        <source>Logout</source>
+        <target>Logout</target>
+      </segment>
+    </unit>
+    <unit id="ZH1mnGo" name="Version">
+      <segment>
+        <source>Version</source>
+        <target>Version</target>
+      </segment>
+    </unit>
+    <unit id="JUHlRzS" name="Help Page">
+      <segment>
+        <source>Help Page</source>
+        <target>Help Page</target>
       </segment>
     </unit>
   </file>

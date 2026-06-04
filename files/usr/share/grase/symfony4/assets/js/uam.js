@@ -169,9 +169,8 @@ chilliController.tosGetResponse = function () {
     // Send Challenge to automac script which will give us the response to send
     // and the username (so we never know the password client side)
 
-    // TODO get this from the router (grase_uam_toslogin)
-    /* Build automac URL */
-    const tosUrl = 'http://' + window.location.hostname + '/grase/uam/toslogin?challenge=' + encodeURIComponent(chilliController.challenge);
+    const tosPath = window.graseRoutes && window.graseRoutes.uamTosLogin ? window.graseRoutes.uamTosLogin : '/grase/uam/toslogin';
+    const tosUrl = window.location.origin + tosPath + '?challenge=' + encodeURIComponent(chilliController.challenge);
 
 
     chilliController.clientState = chilliController.stateCodes.AUTH_PENDING;
@@ -406,6 +405,10 @@ $('#loginform_form').submit((event) => chilliController.startLogin(event, "USER"
 
 $('#tosaccept_form').submit((event) => chilliController.startLogin(event,"TOS"));
 
+$('#freeLoginButton').click(function () {
+    $('#tosaccept_form').trigger('submit');
+    return false;
+});
 
 $('#logofflink').click(function () {
     confirm(Translator.trans("uam.js.prompt.confirm_logoff")) && chilliController.logoff();
@@ -414,9 +417,9 @@ $('#logofflink').click(function () {
 
 // Setup status window link
 
-// TODO use the correct JS router for this
 $('#statuslink').click(function () {
-    const loginwindow = window.open('/grase/uam', 'grase_uam', 'width=300,height=400,status=yes,resizable=yes');
+    const uamPath = window.graseRoutes && window.graseRoutes.uamLogin ? window.graseRoutes.uamLogin : '/grase/uam';
+    const loginwindow = window.open(uamPath, 'grase_uam', 'width=300,height=400,status=yes,resizable=yes');
     if (loginwindow) {
         loginwindow.moveTo(100, 100);
         loginwindow.focus();

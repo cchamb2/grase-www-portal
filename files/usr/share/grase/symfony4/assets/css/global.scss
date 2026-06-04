@@ -126,3 +126,11 @@ $primary: darken(#428bca, 20%);
 }
 
 @import "classic-admin.scss";
+
+.uam-secondary-actions {
+  margin-top: 0.75rem;
+}
+
+.uam-secondary-actions .btn {
+  margin-top: 0.35rem;
+}

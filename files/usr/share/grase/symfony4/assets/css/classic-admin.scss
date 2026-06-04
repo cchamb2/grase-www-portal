@@ -31,6 +31,7 @@ body.classic-admin #sidebar {
 body.classic-admin #pagecontent {
   margin: 1em 1em 1em 13em;
   width: auto;
+  max-width: 1100px;
 }
 
 body.classic-admin #menucontainer {
@@ -110,15 +111,6 @@ body.classic-admin .content-header {
   margin: 0;
 }
 
-body.classic-admin .container-fluid,
-body.classic-admin .row,
-body.classic-admin .col-lg-6,
-body.classic-admin .col-xs-12 {
-  padding: 0;
-  margin: 0;
-  max-width: none;
-}
-
 body.classic-admin .card,
 body.classic-admin .box {
   border: 0;
@@ -157,4 +149,185 @@ body.classic-admin #logo {
   height: 240px;
   width: 160px;
   z-index: -1;
+}
+
+body.classic-admin #global-search {
+  margin: 0.5em 0 1em 0;
+}
+
+body.classic-admin #global-search label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 0.2em;
+}
+
+body.classic-admin #global-search input {
+  width: 95%;
+  box-sizing: border-box;
+  margin-bottom: 0.25em;
+}
+
+body.classic-admin #global-search button {
+  margin-top: 0.1em;
+}
+
+body.classic-admin .dataTables_wrapper {
+  font-size: 100%;
+}
+
+body.classic-admin .dataTables_length,
+body.classic-admin .dataTables_filter,
+body.classic-admin .dataTables_info,
+body.classic-admin .dataTables_paginate {
+  margin: 0.25em 0;
+}
+
+body.classic-admin .dataTables_filter {
+  text-align: left;
+}
+
+body.classic-admin .dataTables_filter input,
+body.classic-admin .dataTables_length select {
+  display: inline-block;
+  width: auto;
+  height: auto;
+  padding: 0.1em 0.25em;
+  font-size: 100%;
+}
+
+body.classic-admin table.dataTable,
+body.classic-admin table.table {
+  border-collapse: collapse;
+  background: #fff;
+}
+
+body.classic-admin table.dataTable thead th,
+body.classic-admin table.table thead th {
+  border: 1px solid #c5dbec;
+}
+
+body.classic-admin table.dataTable tbody td,
+body.classic-admin table.table tbody td {
+  border: 1px solid #d9e4ee;
+  vertical-align: top;
+}
+
+body.classic-admin table.dataTable tbody tr:hover,
+body.classic-admin table.table tbody tr:hover {
+  background: #f5f9fc;
+}
+
+body.classic-admin .dataTables_wrapper {
+  max-width: 980px;
+}
+
+body.classic-admin h3 {
+  margin: 0.4em 0 0.4em;
+  font-size: 1.1em;
+  color: #0a57a9;
+}
+
+body.classic-admin .settings-form-wrapper {
+  max-width: 680px;
+}
+
+body.classic-admin .settings-form-section {
+  margin-bottom: 1em;
+}
+
+body.classic-admin .settings-form-wrapper .form-group,
+body.classic-admin .settings-form-wrapper div[id^="network_settings_"] > div {
+  margin-bottom: 0.6em;
+}
+
+body.classic-admin .settings-form-wrapper label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 0.2em;
+}
+
+body.classic-admin .settings-form-wrapper input,
+body.classic-admin .settings-form-wrapper select {
+  max-width: 28em;
+}
+
+/* UAM captive portal branding */
+body.login-page .uam-brand {
+  text-align: center;
+  margin-bottom: 1.25rem;
+}
+
+body.login-page .uam-brand img {
+  display: block;
+  margin: 0 auto 0.25rem auto;
+}
+
+body.login-page .uam-brand a {
+  font-size: 2.2rem;
+  color: #222;
+  text-decoration: none;
+}
+
+body.login-page .uam-brand b {
+  font-weight: 700;
+}
+
+/* UAM captive portal two-column login/language layout */
+body.login-page .uam-page-layout {
+  display: grid;
+  grid-template-columns: 14rem 11rem;
+  column-gap: 1.5rem;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 28rem;
+  margin: 0 auto;
+}
+
+body.login-page .login-box-uam {
+  width: 14rem;
+  max-width: 14rem;
+  margin: 0;
+}
+
+body.login-page .login-box-uam .card {
+  width: 14rem;
+}
+
+body.login-page .login-box-uam #errormessages,
+body.login-page .login-box-uam #loginform,
+body.login-page .login-box-uam .uam-runtime-states {
+  width: 14rem;
+}
+
+body.login-page .uam-language-column {
+  width: 11rem;
+  max-width: 11rem;
+}
+
+body.login-page .uam-language-column .card {
+  width: 11rem;
+}
+
+.uam-runtime-states {
+  width: 100%;
+}
+
+.uam-language-list label {
+  display: block;
+  margin-bottom: 0.45rem;
+  font-weight: normal;
+  white-space: nowrap;
+}
+
+.uam-language-list input[type="radio"] {
+  margin-right: 0.45rem;
+}
+
+.uam-secondary-actions .btn {
+  opacity: 0.92;
+}
+
+.uam-secondary-actions .btn:disabled {
+  opacity: 0.55;
 }

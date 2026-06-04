@@ -19,7 +19,7 @@
 {% block body %}
     <div id="page">
         <div id="topbar">
-            <h1>{% block page_title %}{{ block('title') }}{% endblock %} <span class="classic-version">(v{{ '0.0.0-dev' }})</span></h1>
+            <h1>{% block page_title %}{{ block('title') }}{% endblock %} <span class="classic-version">(v{{ applicationVersion|trim }})</span></h1>
         </div>
 
         <div id="sidebar">
@@ -45,7 +45,7 @@
                 </div>
 
                 <div id="generated">
-                    <b>{% trans %}Version{% endtrans %}</b> {{ '0.0.0-dev' }}
+                    <b>{% trans %}Version{% endtrans %}</b> {{ applicationVersion|trim }}
                     {% block footer_extra %}{% endblock %}
                 </div>
             </div>

@@ -11,6 +11,16 @@
                 </span>
             {% endif %}
 
+            <form id="global-search" class="classic-search" method="post" action="{{ path('grase_global_search') }}">
+                <label for="global-search-field">{% trans %}Search{% endtrans %}</label>
+                <div>
+                    <input id="global-search-field" type="text" name="search" placeholder="{% trans %}Username or group{% endtrans %}" />
+                </div>
+                <div>
+                    <button type="submit">{% trans %}Go{% endtrans %}</button>
+                </div>
+            </form>
+
             {{ pd_menu_render('App\\Menu\\MainMenu', {
                 'template': 'pdmenu.html.twig',
                 'currentClass': 'active',

@@ -21,6 +21,7 @@ package_extlibs:
 	rm -fr files/usr/share/grase/symfony4/vendor
 
 prod_env:
+	rm -fr files/usr/share/grase/symfony4/.env.local
 	sed -i '/APP_ENV=/d' files/usr/share/grase/symfony4/.env
 	echo 'APP_ENV=prod' >> files/usr/share/grase/symfony4/.env
 

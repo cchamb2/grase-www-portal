@@ -7,5 +7,6 @@ twig:
 
     globals:
         applicationName: '%env(APPLICATION_NAME)%'
+        applicationVersion: '%env(file:resolve:APPLICATION_VERSION_FILE)%'
 
     form_themes: ['bootstrap_4_layout.html.twig']
