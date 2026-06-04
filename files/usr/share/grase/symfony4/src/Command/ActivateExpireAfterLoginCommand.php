@@ -106,5 +106,7 @@ class ActivateExpireAfterLoginCommand extends Command
             $this->em->remove($checkItem);
             $this->em->flush();
         }
+
+        return Command::SUCCESS;
     }
 }
