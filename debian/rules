@@ -1,6 +1,6 @@
 #!/usr/bin/make -f
 
-DEB_AUTO_UPDATE_DEBIAN_CONTROL = true
+DEB_AUTO_UPDATE_DEBIAN_CONTROL = false
 
 export DH_OPTIONS=-X.git
 

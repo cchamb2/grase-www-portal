@@ -44,8 +44,16 @@ run_migrations(){
 }
 
 prod_cache(){
-    runuser -u www-data -- /usr/share/grase/symfony4/bin/console cache:clear || true
-    runuser -u www-data -- /usr/share/grase/symfony4/bin/console cache:warmup || true
+    rm -rf /usr/share/grase/symfony4/var/cache/prod || true
+    runuser -u www-data -- env APP_ENV=prod APP_DEBUG=0 /usr/share/grase/symfony4/bin/console cache:warmup || true
+
+    if systemctl is-active --quiet apache2 2>/dev/null; then
+        systemctl restart apache2 || true
+    elif command -v invoke-rc.d >/dev/null 2>&1; then
+        invoke-rc.d apache2 restart 3>&- || true
+    elif [ -x /etc/init.d/apache2 ]; then
+        /etc/init.d/apache2 restart 3>&- || true
+    fi
 }
 
 fix_settings(){
