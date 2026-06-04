@@ -1,0 +1,226 @@
+#!/bin/sh
+set -eu
+
+ENV_FILE="/usr/share/grase/symfony4/.env.local"
+FREERADIUS_DIR="/etc/freeradius/3.0"
+SQL_AVAILABLE="${FREERADIUS_DIR}/mods-available/sql"
+SQL_ENABLED="${FREERADIUS_DIR}/mods-enabled/sql"
+DEFAULT_SITE="${FREERADIUS_DIR}/sites-available/default"
+
+if [ ! -r "$ENV_FILE" ]; then
+    echo "Unable to read $ENV_FILE" >&2
+    exit 1
+fi
+
+if [ ! -d "$FREERADIUS_DIR" ]; then
+    echo "FreeRADIUS configuration directory not found: $FREERADIUS_DIR" >&2
+    exit 1
+fi
+
+DB_ASSIGNMENTS="$(php -r '
+$envFile = $argv[1];
+$databaseUrl = null;
+
+foreach (file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+    $line = trim($line);
+
+    if ($line === "" || str_starts_with($line, "#")) {
+        continue;
+    }
+
+    if (str_starts_with($line, "DATABASE_URL=")) {
+        $databaseUrl = substr($line, strlen("DATABASE_URL="));
+        $databaseUrl = trim($databaseUrl);
+
+        if (
+            strlen($databaseUrl) >= 2
+            && (
+                ($databaseUrl[0] === "\"" && substr($databaseUrl, -1) === "\"")
+                || ($databaseUrl[0] === "'"'"'" && substr($databaseUrl, -1) === "'"'"'")
+            )
+        ) {
+            $databaseUrl = substr($databaseUrl, 1, -1);
+        }
+
+        break;
+    }
+}
+
+if (!$databaseUrl) {
+    fwrite(STDERR, "DATABASE_URL not found\n");
+    exit(1);
+}
+
+$parts = parse_url($databaseUrl);
+
+foreach (["host", "user", "pass", "path"] as $required) {
+    if (!array_key_exists($required, $parts)) {
+        fwrite(STDERR, "DATABASE_URL missing $required\n");
+        exit(1);
+    }
+}
+
+$dbName = ltrim($parts["path"], "/");
+
+$values = [
+    "DB_HOST" => rawurldecode($parts["host"]),
+    "DB_USER" => rawurldecode($parts["user"]),
+    "DB_PASS" => rawurldecode($parts["pass"]),
+    "DB_NAME" => rawurldecode($dbName),
+];
+
+foreach ($values as $key => $value) {
+    printf("%s=%s\n", $key, escapeshellarg($value));
+}
+' "$ENV_FILE")"
+
+eval "$DB_ASSIGNMENTS"
+
+radius_escape() {
+    printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'
+}
+
+RADIUS_DB_HOST="$(radius_escape "$DB_HOST")"
+RADIUS_DB_USER="$(radius_escape "$DB_USER")"
+RADIUS_DB_PASS="$(radius_escape "$DB_PASS")"
+RADIUS_DB_NAME="$(radius_escape "$DB_NAME")"
+
+TMP_SQL="$(mktemp "${SQL_AVAILABLE}.XXXXXX")"
+
+cleanup() {
+    rm -f "$TMP_SQL"
+}
+trap cleanup EXIT
+
+cat > "$TMP_SQL" <<EOFSQL
+# This file is managed by GRASE.
+# Changes should be made through GRASE packaging/scripts.
+
+sql {
+    dialect = "mysql"
+    driver = "rlm_sql_mysql"
+
+    server = "$RADIUS_DB_HOST"
+    port = 3306
+    login = "$RADIUS_DB_USER"
+    password = "$RADIUS_DB_PASS"
+    radius_db = "$RADIUS_DB_NAME"
+
+    acct_table1 = "radacct"
+    acct_table2 = "radacct"
+    postauth_table = "radpostauth"
+    authcheck_table = "radcheck"
+    groupcheck_table = "radgroupcheck"
+    authreply_table = "radreply"
+    groupreply_table = "radgroupreply"
+    usergroup_table = "radusergroup"
+
+    delete_stale_sessions = yes
+
+    pool {
+        start = 5
+        min = 3
+        max = 32
+        spare = 10
+        uses = 0
+        retry_delay = 30
+        lifetime = 0
+        idle_timeout = 60
+    }
+
+    read_clients = yes
+    client_table = "nas"
+
+    group_attribute = "SQL-Group"
+
+    \$INCLUDE \${modconfdir}/\${.:name}/main/\${dialect}/queries.conf
+}
+EOFSQL
+
+chown root:freerad "$TMP_SQL"
+chmod 0640 "$TMP_SQL"
+mv "$TMP_SQL" "$SQL_AVAILABLE"
+trap - EXIT
+
+ln -sfn ../mods-available/sql "$SQL_ENABLED"
+
+if [ -f "$DEFAULT_SITE" ]; then
+    python3 - "$DEFAULT_SITE" <<'PYDEFAULT'
+from pathlib import Path
+import re
+import sys
+
+path = Path(sys.argv[1])
+text = path.read_text()
+
+def section_bounds(source: str, section_name: str):
+    match = re.search(rf"(?m)^([ \t]*){re.escape(section_name)}[ \t]*\{{", source)
+
+    if not match:
+        return None
+
+    depth = 0
+    index = match.end() - 1
+
+    while index < len(source):
+        char = source[index]
+
+        if char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+
+            if depth == 0:
+                line_end = source.find("\n", index)
+                if line_end == -1:
+                    line_end = len(source)
+                else:
+                    line_end += 1
+
+                return match.start(), match.end(), index, line_end, match.group(1)
+
+        index += 1
+
+    return None
+
+def enable_sql_in_section(source: str, section_name: str) -> str:
+    bounds = section_bounds(source, section_name)
+
+    if not bounds:
+        return source
+
+    start, body_start, closing_brace, section_end, indent = bounds
+    body = source[body_start:closing_brace]
+
+    if re.search(r"(?m)^[ \t]*sql[ \t]*$", body):
+        return source
+
+    uncommented = re.sub(
+        r"(?m)^([ \t]*)#[ \t]*sql[ \t]*$",
+        r"\1sql",
+        body,
+        count=1,
+    )
+
+    if uncommented != body:
+        return source[:body_start] + uncommented + source[closing_brace:]
+
+    insertion = f"\n{indent}\tsql"
+    return source[:closing_brace] + insertion + "\n" + source[closing_brace:]
+
+for section in ("authorize", "accounting", "session", "post-auth"):
+    text = enable_sql_in_section(text, section)
+
+path.write_text(text)
+PYDEFAULT
+fi
+
+freeradius -C
+
+if command -v systemctl >/dev/null 2>&1; then
+    systemctl restart freeradius
+elif command -v invoke-rc.d >/dev/null 2>&1; then
+    invoke-rc.d freeradius restart 3>&-
+elif [ -x /etc/init.d/freeradius ]; then
+    /etc/init.d/freeradius restart 3>&-
+fi

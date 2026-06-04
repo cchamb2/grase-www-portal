@@ -1,0 +1,44 @@
+#!/bin/sh
+set -eu
+
+CONFIG_DIR="/etc/chilli"
+CONFIG_FILE="${CONFIG_DIR}/config"
+TMP_FILE="$(mktemp "${CONFIG_FILE}.XXXXXX")"
+
+cleanup() {
+    rm -f "$TMP_FILE"
+}
+trap cleanup EXIT
+
+if [ ! -d "$CONFIG_DIR" ]; then
+    echo "CoovaChilli configuration directory not found: $CONFIG_DIR" >&2
+    exit 1
+fi
+
+if command -v runuser >/dev/null 2>&1; then
+    runuser -u www-data -- env APP_ENV=prod APP_DEBUG=0 \
+        /usr/share/grase/symfony4/bin/console grase:chilliConfig > "$TMP_FILE"
+else
+    su -s /bin/sh www-data -c \
+        'APP_ENV=prod APP_DEBUG=0 /usr/share/grase/symfony4/bin/console grase:chilliConfig' > "$TMP_FILE"
+fi
+
+chmod 0644 "$TMP_FILE"
+chown root:root "$TMP_FILE"
+
+sh -n "$TMP_FILE"
+
+mv "$TMP_FILE" "$CONFIG_FILE"
+trap - EXIT
+
+if command -v systemctl >/dev/null 2>&1; then
+    systemctl restart chilli 2>/dev/null || systemctl restart coova-chilli 2>/dev/null || true
+elif command -v invoke-rc.d >/dev/null 2>&1; then
+    invoke-rc.d chilli restart 3>&- || invoke-rc.d coova-chilli restart 3>&- || true
+elif [ -x /etc/init.d/chilli ]; then
+    /etc/init.d/chilli restart 3>&-
+elif [ -x /etc/init.d/coova-chilli ]; then
+    /etc/init.d/coova-chilli restart 3>&-
+fi
+
+exit 0

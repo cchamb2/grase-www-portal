@@ -1,1 +1,4 @@
 www-data        ALL = NOPASSWD: /usr/sbin/chilli_query
+www-data        ALL = NOPASSWD: /usr/share/grase/scripts/update_dnsmasq_config
+www-data        ALL = NOPASSWD: /usr/share/grase/scripts/update_chilli_config
+www-data        ALL = NOPASSWD: /usr/share/grase/scripts/update_freeradius_config

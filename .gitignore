@@ -58,3 +58,7 @@ files/usr/share/grase/www/vendor/
 
 # Generated bundled external libraries
 /ext-libs/composer/vendor/
+
+# Generated package build artifacts
+/debian/grase-www-portal/usr/share/grase/symfony4/var/cache/
+/debian/grase-www-portal/usr/share/grase/symfony4/public/build/

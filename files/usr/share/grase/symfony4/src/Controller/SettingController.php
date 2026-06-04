@@ -8,6 +8,7 @@ use App\Form\NetworkSettings;
 use App\Form\SettingType;
 use App\Util\SettingsUtils;
 use App\Util\SystemUtils;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -29,20 +30,31 @@ class SettingController extends AbstractController
 
     /** @var SystemUtils */
     private $systemUtils;
+
     /**
      * @var TranslatorInterface
      */
     private $translator;
 
     /**
-     * @param SettingsUtils       $settingsUtils
-     * @param TranslatorInterface $translator
+     * @var EntityManagerInterface
      */
-    public function __construct(SettingsUtils $settingsUtils, TranslatorInterface $translator)
-    {
+    private $entityManager;
+
+    /**
+     * @param SettingsUtils           $settingsUtils
+     * @param TranslatorInterface     $translator
+     * @param EntityManagerInterface  $entityManager
+     */
+    public function __construct(
+        SettingsUtils $settingsUtils,
+        TranslatorInterface $translator,
+        EntityManagerInterface $entityManager
+    ) {
         $this->settingsUtils = $settingsUtils;
         $this->systemUtils = new SystemUtils();
         $this->translator = $translator;
+        $this->entityManager = $entityManager;
     }
 
     /**
@@ -68,12 +80,40 @@ class SettingController extends AbstractController
             // Update network data
             $networkSettingsData->save();
 
-            $this->addFlash(
-                'success',
-                $this->translator->trans(
-                    'grase.network-settings.save_success'
-                )
-            );
+            $updateCommands = [
+                'dnsmasq' => '/usr/share/grase/scripts/update_dnsmasq_config',
+                'chilli' => '/usr/share/grase/scripts/update_chilli_config',
+                'freeradius' => '/usr/share/grase/scripts/update_freeradius_config',
+            ];
+
+            $failedUpdates = [];
+
+            foreach ($updateCommands as $service => $command) {
+                $updateOutput = [];
+                $updateStatus = 0;
+
+                exec(sprintf('sudo %s 2>&1', escapeshellarg($command)), $updateOutput, $updateStatus);
+
+                if (0 !== $updateStatus) {
+                    $failedUpdates[] = sprintf('%s: %s', $service, implode(' ', $updateOutput));
+                }
+            }
+
+            if ([] === $failedUpdates) {
+                $this->addFlash(
+                    'success',
+                    $this->translator->trans(
+                        'grase.network-settings.save_success'
+                    )
+                );
+            } else {
+                $this->addFlash(
+                    'warning',
+                    $this->translator->trans(
+                        'grase.network-settings.save_warning_dnsmasq'
+                    ) . ' ' . implode(' ', $failedUpdates)
+                );
+            }
 
             return $this->redirectToRoute('grase_settings_network');
         }
@@ -97,7 +137,16 @@ class SettingController extends AbstractController
     {
         $this->denyAccessUnlessGranted('ROLE_SUPERADMIN');
 
-        return $this->render('advancedSettings.html.twig');
+        $settings = $this->entityManager
+            ->getRepository(Setting::class)
+            ->findBy([], ['name' => 'ASC']);
+
+        return $this->render(
+            'advancedSettings.html.twig',
+            [
+                'settings' => $settings,
+            ]
+        );
     }
 
     /**
@@ -121,9 +170,8 @@ class SettingController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             $setting = $form->getData();
 
-            $em = $this->getDoctrine()->getManager();
-            $em->persist($setting);
-            $em->flush();
+            $this->entityManager->persist($setting);
+            $this->entityManager->flush();
 
             $this->addFlash(
                 'success',

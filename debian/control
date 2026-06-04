@@ -11,12 +11,12 @@ Homepage: http://grasehotspot.org/
 
 Package: grase-www-portal
 Architecture: all
-Depends: ${misc:Depends}, php-cli (>= 7.1), php (>= 7.1), php-mysql (>= 7.1), php-intl (>= 7.1), php-xml (>= 7.1),
- grase-conf-apache2 | grase-conf-nginx, mariadb-client | virtual-mysql-client,
+Depends: ${misc:Depends}, php-cli (>= 8.2), php (>= 8.2), php-mysql (>= 8.2), php-intl (>= 8.2), php-xml (>= 8.2),
+ apache2, mariadb-client | virtual-mysql-client,
  gzip, grase-www-portal-ext-libs (= ${binary:Version}), wget, iproute2, dbconfig-common,
- dbconfig-mysql | dbconfig-no-thanks
+ dbconfig-mysql | dbconfig-no-thanks,
+ dnsmasq, freeradius, freeradius-mysql
 Recommends: mariadb-server | virtual-mysql-server
-#grase-conf-freeradius (>= 1.9.4)
 Provides: ${diverted-files}
 Conflicts: ${diverted-files}
 Description: Portal files for the GRASE Hotspot System

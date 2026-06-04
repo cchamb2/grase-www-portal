@@ -50,7 +50,10 @@ class DnsmasqNetworkSettingsCommand extends Command
         $lanIP = $settingsUtils->getSettingValue(Setting::NETWORK_LAN_IP);
         $lanNetmask = $settingsUtils->getSettingValue(Setting::NETWORK_LAN_MASK);
 
-        $lanNetworkIP = long2ip(ip2long($lanIP) & ip2long($lanNetmask));
+        $lanIPLong = $this->ipv4ToLong($lanIP, 'LAN IP address');
+        $lanNetmaskLong = $this->ipv4ToLong($lanNetmask, 'LAN netmask');
+
+        $lanNetworkIP = long2ip($lanIPLong & $lanNetmaskLong);
 
         $output->write($this->twig->render(
             'dnsmasqNetworkSettings.txt.twig',
@@ -65,5 +68,23 @@ class DnsmasqNetworkSettingsCommand extends Command
                 'lastChangedTimestamp' => $settingsUtils->getSettingValue(Setting::NETWORK_LAST_CHANGED),
             ]
         ));
+
+        return Command::SUCCESS;
     }
+
+    private function ipv4ToLong(?string $value, string $label): int
+    {
+        if ($value === null || filter_var($value, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false) {
+            throw new \InvalidArgumentException(sprintf('Invalid %s: %s', $label, (string) $value));
+        }
+
+        $long = ip2long($value);
+
+        if ($long === false) {
+            throw new \InvalidArgumentException(sprintf('Invalid %s: %s', $label, $value));
+        }
+
+        return $long;
+    }
+
 }
