@@ -46,6 +46,7 @@ run_migrations(){
 prod_cache(){
     rm -rf /usr/share/grase/symfony4/var/cache/prod || true
     runuser -u www-data -- env APP_ENV=prod APP_DEBUG=0 /usr/share/grase/symfony4/bin/console cache:warmup || true
+    chown -R www-data:www-data /usr/share/grase/symfony4/var/cache /usr/share/grase/symfony4/var/log || true
 
     if systemctl is-active --quiet apache2 2>/dev/null; then
         systemctl restart apache2 || true
@@ -57,7 +58,7 @@ prod_cache(){
 }
 
 fix_settings(){
-    /usr/share/grase/symfony4/bin/console grase:settings-validate || true
+    runuser -u www-data -- env APP_ENV=prod APP_DEBUG=0 /usr/share/grase/symfony4/bin/console grase:settings-validate || true
 }
 
 #DEBHELPER#
