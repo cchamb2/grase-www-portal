@@ -67,6 +67,12 @@ enable_chilli_boot(){
     fi
 }
 
+reload_systemd_units(){
+    if command -v systemctl >/dev/null 2>&1; then
+        systemctl daemon-reload >/dev/null 2>&1 || true
+    fi
+}
+
 #DEBHELPER#
 
 if dpkg-maintscript-helper supports rm_conffile 2>/dev/null; then
@@ -83,6 +89,8 @@ prod_cache
 fix_settings
 
 enable_chilli_boot
+
+reload_systemd_units
 
 #a2enmod rewrite || true
 #a2enmod headers || true

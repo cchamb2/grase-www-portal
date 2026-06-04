@@ -4,3 +4,4 @@ files/usr/share/grase/scripts/* /usr/share/grase/scripts/
 files/usr/share/grase/symfony4/* /usr/share/grase/symfony4/
 files/usr/share/grase/symfony4/.env /usr/share/grase/symfony4/
 sudo/grase-www-portal /etc/sudoers.d/
+files/etc/systemd/system/freeradius.service.d/* /etc/systemd/system/freeradius.service.d/
