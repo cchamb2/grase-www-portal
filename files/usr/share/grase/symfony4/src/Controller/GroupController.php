@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\Radius\Group;
 use App\Entity\Radius\GroupManager;
 use App\Form\Radius\GroupType;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,14 +20,19 @@ class GroupController extends AbstractController
     /** @var TranslatorInterface */
     protected $translator;
 
+    /** @var EntityManagerInterface */
+    protected $entityManager;
+
     /**
      * GroupController constructor.
      *
-     * @param TranslatorInterface $translator
+     * @param TranslatorInterface   $translator
+     * @param EntityManagerInterface $entityManager
      */
-    public function __construct(TranslatorInterface $translator)
+    public function __construct(TranslatorInterface $translator, EntityManagerInterface $entityManager)
     {
         $this->translator = $translator;
+        $this->entityManager = $entityManager;
     }
 
     /**
@@ -36,7 +42,7 @@ class GroupController extends AbstractController
      */
     public function displayGroupsAction()
     {
-        $groupsRepository = $this->getDoctrine()->getManager()->getRepository(Group::class);
+        $groupsRepository = $this->entityManager->getRepository(Group::class);
 
         $groups = $groupsRepository->findAll();
 
@@ -60,9 +66,9 @@ class GroupController extends AbstractController
     public function editGroupAction(Request $request, GroupManager $groupManager, $id)
     {
         /** @var Group $group */
-        $group = $this->getDoctrine()
-                      ->getRepository(Group::class)
-                      ->find($id);
+        $group = $this->entityManager
+                     ->getRepository(Group::class)
+                     ->find($id);
 
         if (!$group) {
             throw $this->createNotFoundException();

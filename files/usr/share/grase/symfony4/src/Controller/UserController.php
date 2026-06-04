@@ -12,6 +12,7 @@ use App\Form\Radius\UserResetExpiryType;
 use App\Form\Radius\UserType;
 use App\Util\GraseUtil;
 use App\Util\SettingsUtils;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -30,16 +31,21 @@ class UserController extends AbstractController
     /** @var SettingsUtils */
     protected $settingsUtils;
 
+    /** @var EntityManagerInterface */
+    protected $entityManager;
+
     /**
      * UserController constructor.
      *
      * @param TranslatorInterface $translator
-     * @param SettingsUtils       $settingsUtils
+     * @param SettingsUtils           $settingsUtils
+     * @param EntityManagerInterface   $entityManager
      */
-    public function __construct(TranslatorInterface $translator, SettingsUtils $settingsUtils)
+    public function __construct(TranslatorInterface $translator, SettingsUtils $settingsUtils, EntityManagerInterface $entityManager)
     {
         $this->translator = $translator;
         $this->settingsUtils = $settingsUtils;
+        $this->entityManager = $entityManager;
     }
 
     /**
@@ -52,8 +58,8 @@ class UserController extends AbstractController
     public function displayUsersAction($group = null)
     {
         /** @var UserRepository $userRepository */
-        $userRepository = $this->getDoctrine()->getManager()->getRepository(User::class);
-        $groupRepository = $this->getDoctrine()->getRepository(Group::class);
+        $userRepository = $this->entityManager->getRepository(User::class);
+        $groupRepository = $this->entityManager->getRepository(Group::class);
 
         if ($group) {
             $groupObject = $groupRepository->findByName($group);
@@ -83,7 +89,7 @@ class UserController extends AbstractController
     public function editUserAction(Request $request, $id)
     {
         /** @var User $user */
-        $user = $this->getDoctrine()
+        $user = $this->entityManager
                      ->getRepository(User::class)
                      ->find($id);
 
@@ -100,7 +106,7 @@ class UserController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $updateUserData->updateUser($user, $this->getDoctrine()->getManager());
+            $updateUserData->updateUser($user, $this->entityManager);
             $this->addFlash(
                 'success',
                 $this->translator->trans(
@@ -116,7 +122,7 @@ class UserController extends AbstractController
         $resetExpiryForm->handleRequest($request);
 
         if ($resetExpiryForm->isSubmitted() && $resetExpiryForm->isValid()) {
-            $updateUserData->updateUser($user, $this->getDoctrine()->getManager(), false, true);
+            $updateUserData->updateUser($user, $this->entityManager, false, true);
             $this->addFlash(
                 'success',
                 $this->translator->trans(
@@ -161,7 +167,7 @@ class UserController extends AbstractController
         $deleteUserForm->handleRequest($request);
 
         if ($deleteUserForm->isSubmitted() && $deleteUserForm->isValid() && $updateUserData->username === $user->getUsername()) {
-            if (UpdateUserData::deleteUser($user, $this->getDoctrine()->getManager())) {
+            if (UpdateUserData::deleteUser($user, $this->entityManager)) {
                 $this->addFlash(
                     'success',
                     $this->translator->trans(
@@ -210,7 +216,7 @@ class UserController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             // It's a new user, we need to set the username, we don't do this for editing though.
             $user->setUsername($newUserData->username);
-            $newUserData->updateUser($user, $this->getDoctrine()->getManager(), true);
+            $newUserData->updateUser($user, $this->entityManager, true);
             $this->addFlash(
                 'success',
                 $this->translator->trans(

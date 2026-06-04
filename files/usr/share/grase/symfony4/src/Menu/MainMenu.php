@@ -109,11 +109,6 @@ class MainMenu extends Menu
         ;
         //->setRoles(['ADMIN_SETTINGS_CONTACT'])
 
-        $settingsMenu = $menu->addChild(new DefaultItem('nav_header_settings', $menu->isEvent()), 30)
-             ->setLabel('grase.menu.settings.header')
-             ->setListAttr(['class' => 'nav-header'])
-        ;
-
         $settingsMenuCollapsable = $menu->addChild(new DefaultItem('nav_config_settings', $menu->isEvent()), 30)
             ->setLabel('grase.menu.settings.header')
             ->setLabelAfterHtml(' <i class="right fas fa-angle-left"></i>')
@@ -125,7 +120,7 @@ class MainMenu extends Menu
         ;
         //->setRoles(['ADMIN_SETTINGS_GENERAL'])
 
-        $settingsMenuCollapsable->addChild(new DefaultItem('nav_config_network_settings', $settingsMenu->isEvent()), 1)
+        $settingsMenuCollapsable->addChild(new DefaultItem('nav_config_network_settings', $settingsMenuCollapsable->isEvent()), 1)
             ->setLabel('grase.menu.settings.network')
             ->setRoute('grase_settings_network')
             ->setExtra('label_icon', 'settings_ethernet')
@@ -133,7 +128,7 @@ class MainMenu extends Menu
         ;
         //->setRoles(['ADMIN_SETTINGS_GENERAL'])
 
-        $settingsMenuCollapsable->addChild(new DefaultItem('nav_config_advanced_settings', $settingsMenu->isEvent()), 1)
+        $settingsMenuCollapsable->addChild(new DefaultItem('nav_config_advanced_settings', $settingsMenuCollapsable->isEvent()), 1)
             ->setLabel('grase.menu.settings.advanced')
             ->setRoute('grase_settings_advanced')
             ->setExtra('label_icon', 'settings_application')

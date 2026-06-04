@@ -110,18 +110,23 @@ class SystemInformation
     }
 
     /**
-     * Populate information about the LAN interaces
+     * Populate information about the LAN interfaces.
+     *
+     * The original appliance expected a tun/chilli-style interface. Modern
+     * installs may not have CoovaChilli active yet, so leave LAN blank when
+     * no likely LAN interface exists instead of relying on /sbin/route.
      */
     private function discoverLANInterface()
     {
-        // Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
-        $details = preg_split("/\s+/", `/sbin/route -n |grep -v 10.64.6|grep tun`);
-        $this->lan->netmask = $details[2] ?? null;
-        $this->lan->iface = $details[7] ?? null;
+        $interfaces = $this->listNetworkInterfaces();
+        foreach ($interfaces as $iface) {
+            if (preg_match('/^(tun|tap|chilli|br|lan)/', $iface)) {
+                $this->lan->iface = $iface;
+                $this->lan->mac = $this->discoverMAC($iface);
+                list($this->lan->ipaddress, $this->lan->netmask) = self::discoverIPAddressAndNetmask($iface);
 
-        if ($this->lan->iface) {
-            $this->lan->mac = $this->discoverMAC($this->lan->iface);
-            list($this->lan->ipaddress, $this->lan->netmask) = self::discoverIPAddressAndNetmask($this->lan->iface);
+                return;
+            }
         }
     }
 
@@ -140,8 +145,62 @@ class SystemInformation
 
         return shell_exec(
             "ip link show $iface |grep link/ether |
-            egrep -o \"[0-9a-g]{2}:[0-9a-g]{2}:[0-9a-g]{2}:[0-9a-g]{2}:[0-9a-g]{2}:[0-9a-g]{2}\" | head -n 1"
+            egrep -o \"[0-9a-f]{2}:[0-9a-f]{2}:[0-9a-f]{2}:[0-9a-f]{2}:[0-9a-f]{2}:[0-9a-f]{2}\" | head -n 1"
         );
+    }
+
+    /**
+     * List non-loopback network interfaces known to iproute2.
+     *
+     * @return string[]
+     */
+    private function listNetworkInterfaces()
+    {
+        exec('ip -o link show 2>/dev/null', $lines, $exitCode);
+        if (0 !== $exitCode || !$lines) {
+            return [];
+        }
+
+        $interfaces = [];
+        foreach ($lines as $line) {
+            if (preg_match('/^\d+:\s+([^:]+):/', $line, $matches)) {
+                $iface = preg_replace('/@.*$/', '', $matches[1]);
+                if ('lo' !== $iface) {
+                    $interfaces[] = $iface;
+                }
+            }
+        }
+
+        return $interfaces;
+    }
+
+    /**
+     * Discover the default route using iproute2.
+     *
+     * @return array{iface: ?string, gateway: ?string}
+     */
+    private function getDefaultRoute()
+    {
+        exec('ip route show default 2>/dev/null', $routes, $exitCode);
+        if (0 !== $exitCode || !$routes) {
+            return ['iface' => null, 'gateway' => null];
+        }
+
+        $route = preg_split('/\s+/', trim($routes[0]));
+        $gateway = null;
+        $iface = null;
+
+        foreach ($route as $index => $token) {
+            if ('via' === $token) {
+                $gateway = $route[$index + 1] ?? null;
+            }
+
+            if ('dev' === $token) {
+                $iface = $route[$index + 1] ?? null;
+            }
+        }
+
+        return ['iface' => $iface, 'gateway' => $gateway];
     }
 
     /**
@@ -149,19 +208,15 @@ class SystemInformation
      */
     private function discoverWANInterface()
     {
-        // Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
-        $lines = preg_split("/\n/", trim(`/sbin/route -n | sort -r |grep -v Kernel|grep -v Destination`));
+        $defaultRoute = $this->getDefaultRoute();
+        $this->wan->iface = $defaultRoute['iface'];
+        $this->wan->gateway = $defaultRoute['gateway'];
 
-        $firstLine = $lines[0] ?? '';
-        $details = preg_split("/\s+/", $firstLine);
-        $this->wan->iface = $details[7] ?? null;
+        if ($this->wan->iface) {
+            $this->wan->mac = $this->discoverMAC($this->wan->iface);
+            list($this->wan->ipaddress, $this->wan->netmask) = self::discoverIPAddressAndNetmask($this->wan->iface);
+        }
 
-        $lastLine = end($lines) ?: '';
-        $details = preg_split("/\s+/", $lastLine);
-        $this->wan->gateway = $details[1] ?? null;
-
-        $this->wan->mac = $this->discoverMAC($this->wan->iface);
-        list($this->wan->ipaddress, $this->wan->netmask) = self::discoverIPAddressAndNetmask($this->wan->iface);
         $this->discoverDNS($this->wan);
     }
 

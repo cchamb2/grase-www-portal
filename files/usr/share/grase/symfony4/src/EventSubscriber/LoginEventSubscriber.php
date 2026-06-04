@@ -50,7 +50,7 @@ class LoginEventSubscriber implements EventSubscriberInterface
     public function interactiveLoginAudit(InteractiveLoginEvent $interactiveLoginEvent)
     {
         $this->auditLogger->info('audit.login.interactive', [
-            'user' => $interactiveLoginEvent->getAuthenticationToken()->getUsername(),
+            'user' => $interactiveLoginEvent->getAuthenticationToken()->getUserIdentifier(),
         ]);
 
         return $interactiveLoginEvent;

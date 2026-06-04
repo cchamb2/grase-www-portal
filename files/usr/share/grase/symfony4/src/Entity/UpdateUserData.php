@@ -7,7 +7,7 @@ use App\Entity\Radius\Group;
 use App\Entity\Radius\Reply;
 use App\Entity\Radius\User;
 use App\Entity\Radius\UserGroup;
-use Doctrine\Common\Persistence\ObjectManager;
+use Doctrine\Persistence\ObjectManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;

@@ -8,6 +8,7 @@ use App\Entity\Radius\Radacct;
 use App\Entity\Radius\User;
 use App\Util\GraseUtil;
 use App\Util\SystemInformation;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -24,14 +25,19 @@ class DefaultController extends AbstractController
     /** @var TranslatorInterface */
     private $translator;
 
+    /** @var EntityManagerInterface */
+    private $entityManager;
+
     /**
      * DefaultController constructor.
      *
-     * @param TranslatorInterface $translator
+     * @param TranslatorInterface   $translator
+     * @param EntityManagerInterface $entityManager
      */
-    public function __construct(TranslatorInterface $translator)
+    public function __construct(TranslatorInterface $translator, EntityManagerInterface $entityManager)
     {
         $this->translator = $translator;
+        $this->entityManager = $entityManager;
     }
 
     /**
@@ -59,8 +65,8 @@ class DefaultController extends AbstractController
      */
     public function monitorSessionAction()
     {
-        $activeSessions = $this->getDoctrine()->getRepository(Radacct::class)->findAllActiveSessions();
-        //$activeSessions = $this->getDoctrine()->getRepository(Radacct::class)->findBy([], null, 20);
+        $activeSessions = $this->entityManager->getRepository(Radacct::class)->findAllActiveSessions();
+        //$activeSessions = $this->entityManager->getRepository(Radacct::class)->findBy([], null, 20);
 
         return $this->render(
             'monitorSessions.html.twig',
@@ -135,11 +141,11 @@ class DefaultController extends AbstractController
         }
 
         // Prewarm all users with a single query so we can get the comments as required
-        $users = $this->getDoctrine()->getRepository(User::class)->findAll();
+        $users = $this->entityManager->getRepository(User::class)->findAll();
         foreach ($sessions as $id => $session) {
             if (isset($session['session']) && isset($session['session']['userName'])) {
                 /** @var User $user */
-                $user = $this->getDoctrine()->getRepository(User::class)->find($session['session']['userName']);
+                $user = $this->entityManager->getRepository(User::class)->find($session['session']['userName']);
                 if ($user) {
                     $sessions[$id]['session']['comment'] = $user->getComment();
                 }
@@ -163,7 +169,7 @@ class DefaultController extends AbstractController
      */
     public function auditLogDisplayAction()
     {
-        $auditLogRepo = $this->getDoctrine()->getManager()->getRepository(AuditLog::class);
+        $auditLogRepo = $this->entityManager->getRepository(AuditLog::class);
 
         $logEntries = $auditLogRepo->findBy([], ['createdAt' => 'DESC'], 500);
 
@@ -190,8 +196,8 @@ class DefaultController extends AbstractController
             throw $this->createNotFoundException('Empty search');
         }
 
-        $matchingUsers = $this->getDoctrine()->getRepository(User::class)->searchByUsername($search);
-        $matchingGroups = $this->getDoctrine()->getRepository(Group::class)->searchByGroupname($search);
+        $matchingUsers = $this->entityManager->getRepository(User::class)->searchByUsername($search);
+        $matchingGroups = $this->entityManager->getRepository(Group::class)->searchByGroupname($search);
 
         return $this->render(
             'searchResults.html.twig',

@@ -326,6 +326,10 @@ class GraseUtil
     {
         // Logout a specific MAC address
         $leases = GraseUtil::getChilliLeases();
+        if (!is_array($leases) || !isset($leases['sessions']) || !is_array($leases['sessions'])) {
+            return false;
+        }
+
         foreach ($leases['sessions'] as $session) {
             if ($session['macAddress'] == $mac && strlen($session['macAddress']) == 17) {
                 exec('sudo /usr/sbin/chilli_query logout ' . $session['macAddress'], $output, $return);
