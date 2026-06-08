@@ -1,0 +1,54 @@
+{% extends "layout.html.twig" %}
+
+{% block page_title %}
+    Ticket Batch {{ batch.batchID }}
+{% endblock %}
+
+{% block content %}
+<h3>Ticket Batch {{ batch.batchID }}</h3>
+
+<p>
+    <a class="btn btn-secondary" href="{{ path('grase_tickets_index') }}">
+        Back to Ticket Batches
+    </a>
+    <a class="btn btn-primary" href="{{ path('grase_tickets_print', {batchID: batch.batchID}) }}">
+        Print Tickets
+    </a>
+</p>
+
+<table class="table table-bordered">
+    <tbody>
+    <tr><th>Batch ID</th><td>{{ batch.batchID }}</td></tr>
+    <tr><th>Date Created</th><td>{{ batch.createTime ? batch.createTime|date('Y-m-d H:i') : '' }}</td></tr>
+    <tr><th>Created By</th><td>{{ batch.createdBy }}</td></tr>
+    <tr><th>Comment</th><td>{{ batch.comment }}</td></tr>
+    </tbody>
+</table>
+
+<h2>Tickets</h2>
+
+<table class="table table-bordered table-hover">
+    <thead>
+    <tr>
+        <th>Username</th>
+        <th>Password</th>
+        <th>Voucher Type</th>
+        <th>Expiry</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for ticket in tickets %}
+        <tr>
+            <td>{{ ticket.username }}</td>
+            <td>{{ ticket.password }}</td>
+            <td>{{ ticket.primaryGroupName }}</td>
+            <td>{{ ticket.expiry ? ticket.expiry|date('Y-m-d H:i') : '' }}</td>
+        </tr>
+    {% else %}
+        <tr>
+            <td>No tickets found in this batch.</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

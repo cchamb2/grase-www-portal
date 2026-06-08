@@ -1,0 +1,21 @@
+{% extends "layout.html.twig" %}
+
+{% block page_title %}
+    Create Tickets
+{% endblock %}
+
+{% block content %}
+
+<h3>Create Tickets</h3>
+
+{{ form_start(ticket_form) }}
+    {{ form_widget(ticket_form) }}
+{{ form_end(ticket_form) }}
+
+<p>
+    <a class="btn btn-secondary" href="{{ path('grase_tickets_index') }}">
+        Back to Ticket Batches
+    </a>
+</p>
+
+{% endblock %}

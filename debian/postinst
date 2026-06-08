@@ -61,6 +61,12 @@ fix_settings(){
     runuser -u www-data -- env APP_ENV=prod APP_DEBUG=0 /usr/share/grase/symfony4/bin/console grase:settings-validate || true
 }
 
+update_freeradius(){
+    if [ -x /usr/share/grase/scripts/update_freeradius_config ]; then
+        /usr/share/grase/scripts/update_freeradius_config || true
+    fi
+}
+
 enable_chilli_boot(){
     if [ -x /etc/init.d/chilli ] && command -v update-rc.d >/dev/null 2>&1; then
         update-rc.d chilli defaults >/dev/null 2>&1 || true
@@ -87,6 +93,8 @@ run_migrations
 prod_cache
 
 fix_settings
+
+update_freeradius
 
 enable_chilli_boot
 

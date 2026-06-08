@@ -1,0 +1,47 @@
+{% extends "layout.html.twig" %}
+
+{% block page_title %}
+    Ticket Batches
+{% endblock %}
+
+{% block content %}
+
+<h3>Ticket Batches</h3>
+
+<p>
+    <a class="btn btn-primary" href="{{ path('grase_tickets_create') }}">
+        Create Tickets
+    </a>
+</p>
+
+<table class="table table-bordered table-hover">
+    <thead>
+    <tr>
+        <th>Batch ID</th>
+        <th>Date Created</th>
+        <th>Created By</th>
+        <th>Number of Tickets</th>
+        <th>Comment</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    {% for batch in batches %}
+        <tr>
+            <td><a href="{{ path('grase_tickets_show', {batchID: batch.batchID}) }}">{{ batch.batchID }}</a></td>
+            <td>{{ batch.createTime ? batch.createTime|date('Y-m-d H:i') : '' }}</td>
+            <td>{{ batch.createdBy }}</td>
+            <td>{{ batch.numTickets }}</td>
+            <td>{{ batch.comment }}</td>
+        </tr>
+    {% else %}
+        <tr>
+            <td colspan="5">
+                No ticket batches found.
+            </td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

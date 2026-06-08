@@ -82,6 +82,12 @@ class MainMenu extends Menu
             ->setExtra('label_icon', 'person_add')
             ;
 
+        $menu->addChild(new DefaultItem('nav_create_tickets', $menu->isEvent()), 7)
+            ->setLabel('Create Tickets')
+            ->setRoute('grase_tickets_index')
+            ->setExtra('label_icon', 'confirmation_number')
+            ;
+
         $menu->addChild(new DefaultItem('nav_config_groups', $menu->isEvent()), 10)
             ->setLabel('grase.menu.groups')
             ->setRoute('grase_groups')

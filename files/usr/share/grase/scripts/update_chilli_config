@@ -39,14 +39,46 @@ EOF
 chmod 0644 "${CONFIG_DIR}/local.conf"
 chown root:root "${CONFIG_DIR}/local.conf"
 
-if command -v systemctl >/dev/null 2>&1; then
-    systemctl restart chilli 2>/dev/null || systemctl restart coova-chilli 2>/dev/null || true
-elif command -v invoke-rc.d >/dev/null 2>&1; then
-    invoke-rc.d chilli restart 3>&- || invoke-rc.d coova-chilli restart 3>&- || true
-elif [ -x /etc/init.d/chilli ]; then
-    /etc/init.d/chilli restart 3>&-
-elif [ -x /etc/init.d/coova-chilli ]; then
-    /etc/init.d/coova-chilli restart 3>&-
-fi
+cleanup_chilli_runtime() {
+    rm -f /run/chilli*.pid \
+          /run/chilli*.sock \
+          /run/chilli*.ipc \
+          /run/chilli*.cfg.bin \
+          /run/chilli*.sh \
+          /var/run/chilli*.pid \
+          /var/run/chilli*.sock \
+          /var/run/chilli*.ipc \
+          /var/run/chilli*.cfg.bin \
+          /var/run/chilli*.sh 2>/dev/null || true
+}
+
+restart_chilli() {
+    if command -v systemctl >/dev/null 2>&1; then
+        systemctl stop chilli 2>/dev/null || systemctl stop coova-chilli 2>/dev/null || true
+    elif command -v invoke-rc.d >/dev/null 2>&1; then
+        invoke-rc.d chilli stop 3>&- || invoke-rc.d coova-chilli stop 3>&- || true
+    elif [ -x /etc/init.d/chilli ]; then
+        /etc/init.d/chilli stop 3>&- || true
+    elif [ -x /etc/init.d/coova-chilli ]; then
+        /etc/init.d/coova-chilli stop 3>&- || true
+    fi
+
+    sleep 2
+    pkill -x chilli 2>/dev/null || true
+    sleep 1
+    cleanup_chilli_runtime
+
+    if command -v systemctl >/dev/null 2>&1; then
+        systemctl start chilli 2>/dev/null || systemctl start coova-chilli 2>/dev/null || true
+    elif command -v invoke-rc.d >/dev/null 2>&1; then
+        invoke-rc.d chilli start 3>&- || invoke-rc.d coova-chilli start 3>&- || true
+    elif [ -x /etc/init.d/chilli ]; then
+        /etc/init.d/chilli start 3>&- || true
+    elif [ -x /etc/init.d/coova-chilli ]; then
+        /etc/init.d/coova-chilli start 3>&- || true
+    fi
+}
+
+restart_chilli
 
 exit 0

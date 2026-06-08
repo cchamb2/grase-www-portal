@@ -6,6 +6,8 @@ FREERADIUS_DIR="/etc/freeradius/3.0"
 SQL_AVAILABLE="${FREERADIUS_DIR}/mods-available/sql"
 SQL_ENABLED="${FREERADIUS_DIR}/mods-enabled/sql"
 DEFAULT_SITE="${FREERADIUS_DIR}/sites-available/default"
+CLIENTS_CONF="${FREERADIUS_DIR}/clients.conf"
+RADIUS_SECRET="hotspotradius"
 
 if [ ! -r "$ENV_FILE" ]; then
     echo "Unable to read $ENV_FILE" >&2
@@ -143,6 +145,35 @@ mv "$TMP_SQL" "$SQL_AVAILABLE"
 trap - EXIT
 
 ln -sfn ../mods-available/sql "$SQL_ENABLED"
+
+if [ -f "$CLIENTS_CONF" ]; then
+    python3 - "$CLIENTS_CONF" "$RADIUS_SECRET" <<'PYCLIENTS'
+from pathlib import Path
+import re
+import sys
+
+path = Path(sys.argv[1])
+secret = sys.argv[2]
+text = path.read_text()
+
+pattern = re.compile(
+    r'(?ms)^(client[ \t]+localhost[ \t]*\{.*?^[ \t]*secret[ \t]*=[ \t]*)([^\n#]+)(.*?^\})'
+)
+
+def replace_secret(match):
+    return match.group(1) + secret + match.group(3)
+
+new_text, count = pattern.subn(replace_secret, text, count=1)
+
+if count != 1:
+    print(
+        "Warning: unable to update FreeRADIUS localhost secret",
+        file=sys.stderr
+    )
+else:
+    path.write_text(new_text)
+PYCLIENTS
+fi
 
 if [ -f "$DEFAULT_SITE" ]; then
     python3 - "$DEFAULT_SITE" <<'PYDEFAULT'

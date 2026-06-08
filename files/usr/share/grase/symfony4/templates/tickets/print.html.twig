@@ -1,0 +1,76 @@
+{% extends "layout.html.twig" %}
+
+{% block page_title %}
+    Print Tickets - Batch {{ batch.batchID }}
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        #cutout_tickets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1em;
+        }
+
+        .cutout_ticket {
+            border: 1px solid #000;
+            padding: 0.75em;
+            width: 16em;
+            page-break-inside: avoid;
+        }
+
+        .ticket_item_label {
+            font-weight: bold;
+        }
+
+        @media print {
+            #sidebar,
+            #topbar,
+            .main-footer,
+            #logo,
+            .no-print {
+                display: none;
+            }
+
+            #pagecontent {
+                margin: 0;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block content %}
+<h3>Print Tickets - Batch {{ batch.batchID }}</h3>
+
+<p class="no-print">
+    <a class="btn btn-secondary" href="{{ path('grase_tickets_show', {batchID: batch.batchID}) }}">
+        Back to Batch
+    </a>
+    <button class="btn btn-primary" onclick="window.print(); return false;">
+        Print
+    </button>
+</p>
+
+<div id="cutout_tickets">
+    {% for ticket in tickets %}
+        <div class="cutout_ticket">
+            <span class="ticket_item_label">Username:</span>
+            <span class="info_username last">{{ ticket.username }}</span><br>
+
+            <span class="ticket_item_label">Password:</span>
+            <span class="info_password last">{{ ticket.password }}</span><br>
+
+            <span class="ticket_item_label">Voucher Type:</span>
+            <span class="info_username last">{{ ticket.primaryGroupName }}</span><br>
+
+            {% if ticket.expiry %}
+                <span class="ticket_item_label">Expiry:</span>
+                <span class="info_expiry last">{{ ticket.expiry|date('Y-m-d H:i') }}</span><br>
+            {% endif %}
+        </div>
+    {% else %}
+        <p>No tickets found in this batch.</p>
+    {% endfor %}
+</div>
+{% endblock %}
