@@ -1,0 +1,81 @@
+{% extends "layout.html.twig" %}
+
+{% block page_title %}
+    Self Registration
+{% endblock page_title %}
+
+{% block content %}
+    <h3>Self Registration</h3>
+
+    <p>Configure user self-registration and verification email delivery. Verified self-registered users are assigned to the free users group.</p>
+
+    <div class="settings-form-wrapper self-registration-settings-form">
+        {{ form_start(selfRegistrationSettingsForm) }}
+
+        <div class="my-custom-class-for-errors">
+            {{ form_errors(selfRegistrationSettingsForm) }}
+        </div>
+
+        <div class="settings-form-section">
+            {{ form_row(selfRegistrationSettingsForm.enabled) }}
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card card-outline card-primary">
+                    <div class="card-header">
+                        <h4 class="card-title">SMTP Delivery</h4>
+                    </div>
+                    <div class="card-body">
+                        {{ form_row(selfRegistrationSettingsForm.smtpHost) }}
+                        {{ form_row(selfRegistrationSettingsForm.smtpPort) }}
+                        {{ form_row(selfRegistrationSettingsForm.smtpUsername) }}
+                        {{ form_row(selfRegistrationSettingsForm.smtpPassword) }}
+                        {{ form_row(selfRegistrationSettingsForm.smtpFrom) }}
+                        {{ form_row(selfRegistrationSettingsForm.smtpAuthMode) }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card card-outline card-secondary">
+                    <div class="card-header">
+                        <h4 class="card-title">Google OAuth2</h4>
+                    </div>
+                    <div class="card-body">
+                        {{ form_row(selfRegistrationSettingsForm.googleClientId) }}
+                        {{ form_row(selfRegistrationSettingsForm.googleClientSecret) }}
+                        {{ form_row(selfRegistrationSettingsForm.googleRefreshToken) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-outline card-info">
+            <div class="card-header">
+                <h4 class="card-title">Verification Email</h4>
+            </div>
+            <div class="card-body">
+                {{ form_row(selfRegistrationSettingsForm.emailSubject) }}
+                {{ form_row(selfRegistrationSettingsForm.emailBody) }}
+            </div>
+        </div>
+
+        {{ form_rest(selfRegistrationSettingsForm) }}
+        {{ form_end(selfRegistrationSettingsForm) }}
+    </div>
+
+    <style>
+        .self-registration-settings-form {
+            max-width: 1200px;
+        }
+
+        .self-registration-settings-form .card {
+            margin-bottom: 1rem;
+        }
+
+        .self-registration-settings-form textarea {
+            min-height: 120px;
+        }
+    </style>
+{% endblock %}
