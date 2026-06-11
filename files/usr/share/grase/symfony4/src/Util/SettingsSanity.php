@@ -50,21 +50,21 @@ class SettingsSanity
         Setting::SELF_REGISTRATION_GOOGLE_REFRESH_TOKEN => '',
         Setting::SELF_REGISTRATION_EMAIL_SUBJECT => 'Your GRASE Hotspot verification code',
         Setting::SELF_REGISTRATION_EMAIL_BODY => "Your verification code is: {{ code }}",
-        'locationName'                => 'Default',
+        'locationName' => 'Default',
         Setting::SUPPORT_CONTACT_NAME => 'Tim White',
         Setting::SUPPORT_CONTACT_LINK => 'https://grasehotspot.com/',
-        Setting::WEBSITE_LINK         => 'https://grasehotspot.org/',
-        Setting::WEBSITE_NAME         => 'GRASE Hotspot Project',
-        'locale'                      => 'en_AU',
+        Setting::WEBSITE_LINK => 'https://grasehotspot.org/',
+        Setting::WEBSITE_NAME => 'GRASE Hotspot Project',
+        'locale' => 'en_AU',
     ];
 
     private $oldStringDefaults = [
         Setting::SUPPORT_CONTACT_LINK => ['http://grasehotspot.com/', 'http://grasehotspot.org/', 'http://grasehotspot.org', 'http://grasehotspot.com'],
-        'websiteLink'                 => ['http://grasehotspot.org/', 'http://grasehotspot.org'],
+        'websiteLink' => ['http://grasehotspot.org/', 'http://grasehotspot.org'],
     ];
 
     private $arrayDefaults = [
-        'mbOptions'   => [
+        'mbOptions' => [
             10,
             50,
             100,
@@ -207,21 +207,17 @@ class SettingsSanity
         foreach ($this->stringDefaults as $settingName => $default) {
             $setting = $this->getSetting($settingName, $default);
 
-            if (empty($setting->getValue()) && '0' !== $setting->getValue()) {
+            if (Setting::SELF_REGISTRATION_SMTP_AUTH_MODE === $settingName) {
+                if (!in_array($setting->getValue(), $this->getValidSmtpAuthModes(), true)) {
+                    $this->settingsUtils->updateSetting($setting, $default);
+                }
+
+                continue;
+            }
+
+            if (empty($setting->getValue()) && '' !== $default) {
                 $this->settingsUtils->updateSetting($setting, $default);
             }
-        }
-
-        $authModeSetting = $this->getSetting(
-            Setting::SELF_REGISTRATION_SMTP_AUTH_MODE,
-            SelfRegistrationSettingsData::SMTP_AUTH_MODE_PASSWORD
-        );
-
-        if (!in_array($authModeSetting->getValue(), SelfRegistrationSettingsData::getValidSmtpAuthModes(), true)) {
-            $this->settingsUtils->updateSetting(
-                $authModeSetting,
-                SelfRegistrationSettingsData::SMTP_AUTH_MODE_PASSWORD
-            );
         }
 
         foreach ($this->arrayDefaults as $settingName => $default) {
@@ -231,5 +227,14 @@ class SettingsSanity
                 $this->settingsUtils->updateSetting($setting, $default);
             }
         }
+    }
+
+    private function getValidSmtpAuthModes()
+    {
+        return [
+            SelfRegistrationSettingsData::SMTP_AUTH_MODE_NONE,
+            SelfRegistrationSettingsData::SMTP_AUTH_MODE_PASSWORD,
+            SelfRegistrationSettingsData::SMTP_AUTH_MODE_GOOGLE_OAUTH2,
+        ];
     }
 }

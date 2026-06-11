@@ -44,7 +44,7 @@ class Setting
     public const SELF_REGISTRATION_SMTP_PASSWORD = 'selfRegistrationSmtpPassword';
     public const SELF_REGISTRATION_SMTP_FROM = 'selfRegistrationSmtpFrom';
     public const SELF_REGISTRATION_SMTP_AUTH_MODE = 'selfRegistrationSmtpAuthMode';
-    public const SELF_REGISTRATION_GOOGLE_CLIENT_ID = 'selfRegistrationGoogleClientId';
+    public const SELF_REGISTRATION_GOOGLE_CLIENT_ID = 'selfRegGoogleClientId';
     public const SELF_REGISTRATION_GOOGLE_CLIENT_SECRET = 'selfRegGoogleClientSecret';
     public const SELF_REGISTRATION_GOOGLE_REFRESH_TOKEN = 'selfRegGoogleRefreshToken';
     public const SELF_REGISTRATION_EMAIL_SUBJECT = 'selfRegistrationEmailSubject';
@@ -60,7 +60,7 @@ class Setting
     public const NETWORK_LAN_MASK = 'networkLanMask';
     public const NETWORK_WAN_INTERFACE = 'networkWanInterface';
     public const NETWORK_DNS_SERVERS = 'networkDNSServers';
-    public const NETWORK_BOGUS_NX = 'networkBogusNX';
+    public const NETWORK_BOGUS_NX = 'networkBogusNX'; // IP addresses that are bogus NX records, so should be converted to a NX record
 
     public const FIRST_RUN_WIZARD_VERSION = 'firstRunWizard';
 
@@ -105,41 +105,69 @@ class Setting
         self::TIME_OPTIONS,
     ];
 
+    /**
+     * Setting constructor.
+     *
+     * @param string $name
+     */
     public function __construct($name)
     {
         $this->setName($name);
     }
 
+    /**
+     * @return string
+     */
     public function getName()
     {
         return $this->name;
     }
 
+    /**
+     * @param string $name
+     */
     public function setName($name)
     {
         $this->name = $name;
     }
 
+    /**
+     * @return mixed
+     */
     public function getValue()
     {
         return json_decode($this->getRawValue());
     }
 
+    /**
+     * @param mixed $value
+     */
     public function setValue($value)
     {
         $this->setRawValue(json_encode($value));
     }
 
+    /**
+     * @return string
+     */
     public function getRawValue()
     {
         return $this->value;
     }
 
+    /**
+     * @param string $value
+     */
     public function setRawValue($value)
     {
         $this->value = $value;
     }
 
+    /**
+     * Define a validator for value's so they'll always be proper JSON going forward
+     *
+     * @param ClassMetadata $metadata
+     */
     public static function loadValidatorMetadata(ClassMetadata $metadata)
     {
         $metadata->addPropertyConstraint('value', new Json());

@@ -2,7 +2,14 @@
 
 namespace App\Controller;
 
+use App\Entity\Radius\Group;
+use App\Entity\Radius\User;
+use App\Entity\SelfRegistration;
+use App\Entity\UserProfile;
 use App\Entity\Setting;
+use App\Entity\UpdateUserData;
+use App\Form\SelfRegistrationType;
+use App\Service\SelfRegistrationMailer;
 use App\Util\AutoCreateUser;
 use App\Util\SettingsUtils;
 use Doctrine\ORM\EntityManagerInterface;
@@ -28,18 +35,27 @@ class UamController extends AbstractController
      */
     private $em;
 
+    /** @var SelfRegistrationMailer */
+    private $selfRegistrationMailer;
+
     /**
      * UserController constructor.
      *
      * @param TranslatorInterface    $translator
      * @param SettingsUtils          $settingsUtils
      * @param EntityManagerInterface $entityManager
+     * @param SelfRegistrationMailer  $selfRegistrationMailer
      */
-    public function __construct(TranslatorInterface $translator, SettingsUtils $settingsUtils, EntityManagerInterface $entityManager)
-    {
+    public function __construct(
+        TranslatorInterface $translator,
+        SettingsUtils $settingsUtils,
+        EntityManagerInterface $entityManager,
+        SelfRegistrationMailer $selfRegistrationMailer
+    ) {
         $this->translator = $translator;
         $this->settingsUtils = $settingsUtils;
         $this->em = $entityManager;
+        $this->selfRegistrationMailer = $selfRegistrationMailer;
     }
 
     /**
@@ -90,6 +106,253 @@ class UamController extends AbstractController
         $jsonResponse->setCallback($callback);
 
         return $jsonResponse;
+    }
+
+    /**
+     * Register a new hotspot user from the captive portal.
+     *
+     * @param Request $request
+     *
+     * @return RedirectResponse|\Symfony\Component\HttpFoundation\Response
+     */
+    public function registerAction(Request $request)
+    {
+        if (!$this->settingsUtils->getSettingValue(Setting::SELF_REGISTRATION_ENABLED)) {
+            $this->addFlash('error', 'Self registration is not enabled.');
+
+            return $this->redirectToRoute('grase_uam_login');
+        }
+
+        if ($request->request->has('cancel')) {
+            $username = trim((string) $request->query->get('username', $request->request->get('username', '')));
+
+            if ('' !== $username) {
+                $pendingRegistration = $this->em->getRepository(SelfRegistration::class)->find($username);
+                if ($pendingRegistration) {
+                    $this->em->remove($pendingRegistration);
+                    $this->em->flush();
+                }
+            }
+
+            return $this->redirectToRoute('grase_uam_login');
+        }
+
+        $username = trim((string) $request->query->get('username', $request->request->get('username', '')));
+        $password = (string) $request->query->get('password', $request->request->get('password', ''));
+
+        if ('' === $username || '' === $password) {
+            $this->addFlash('error', 'Username and password are required to register.');
+
+            return $this->redirectToRoute('grase_uam_login');
+        }
+
+        if (!preg_match('/^[A-Za-z0-9._-]{3,16}$/', $username)) {
+            $this->addFlash('error', 'Username must be 3 to 16 characters and contain only letters, numbers, dot, underscore, or dash.');
+
+            return $this->redirectToRoute('grase_uam_login');
+        }
+
+        if ($this->em->getRepository(User::class)->find($username)) {
+            $this->addFlash('error', 'That username is already in use. Please choose another username.');
+
+            return $this->redirectToRoute('grase_uam_login');
+        }
+
+        /** @var SelfRegistration|null $pendingRegistration */
+        $pendingRegistration = $this->em->getRepository(SelfRegistration::class)->find($username);
+
+        if (!$pendingRegistration) {
+            $pendingRegistration = new SelfRegistration();
+            $pendingRegistration->setUsername($username);
+            $pendingRegistration->setPassword($password);
+            $pendingRegistration->setCreatedAt(new \DateTime());
+            $pendingRegistration->setOriginalUrl($this->cleanUserUrl($request->query->get('userurl')));
+
+            $this->em->persist($pendingRegistration);
+            $this->em->flush();
+        }
+
+        $mfaVisible = null !== $pendingRegistration->getVerificationCode();
+
+        $registrationForm = $this->createForm(SelfRegistrationType::class, $pendingRegistration, [
+            'mfa_visible' => $mfaVisible,
+        ]);
+        $registrationForm->handleRequest($request);
+
+        if ($registrationForm->isSubmitted() && $registrationForm->isValid()) {
+            if (!$mfaVisible) {
+                $confirmPassword = (string) $registrationForm->get('confirmPassword')->getData();
+
+                if ($confirmPassword !== $password) {
+                    $this->addFlash('error', 'Password confirmation does not match.');
+
+                    return $this->redirectToRoute('grase_uam_register', [
+                        'username' => $username,
+                        'password' => $password,
+                    ]);
+                }
+
+                $existingEmailRegistration = $this->em->getRepository(SelfRegistration::class)->findOneBy([
+                    'email' => $pendingRegistration->getEmail(),
+                ]);
+
+                if ($existingEmailRegistration && $existingEmailRegistration->getUsername() !== $username) {
+                    $this->addFlash('error', 'That email address is already registered. Please enter a different email address.');
+
+                    return $this->redirectToRoute('grase_uam_register', [
+                        'username' => $username,
+                        'password' => $password,
+                    ]);
+                }
+
+                $existingEmailProfile = $this->em->getRepository(UserProfile::class)->findOneBy([
+                    'email' => $pendingRegistration->getEmail(),
+                ]);
+
+                if ($existingEmailProfile) {
+                    $this->addFlash('error', 'That email address is already registered. Please enter a different email address.');
+
+                    return $this->redirectToRoute('grase_uam_register', [
+                        'username' => $username,
+                        'password' => $password,
+                    ]);
+                }
+
+                $voucherUsername = trim((string) $registrationForm->get('voucherUsername')->getData());
+                $voucherPassword = (string) $registrationForm->get('voucherPassword')->getData();
+
+                if (('' === $voucherUsername && '' !== $voucherPassword) || ('' !== $voucherUsername && '' === $voucherPassword)) {
+                    $this->addFlash('error', 'Voucher username and voucher password are both required when using a voucher.');
+
+                    return $this->redirectToRoute('grase_uam_register', [
+                        'username' => $username,
+                        'password' => $password,
+                    ]);
+                }
+
+                if ('' !== $voucherUsername) {
+                    if ($voucherUsername === $username) {
+                        $this->addFlash('error', 'Voucher username cannot be the same as the new username.');
+
+                        return $this->redirectToRoute('grase_uam_register', [
+                            'username' => $username,
+                            'password' => $password,
+                        ]);
+                    }
+
+                    /** @var User|null $voucherUser */
+                    $voucherUser = $this->em->getRepository(User::class)->find($voucherUsername);
+
+                    if (!$voucherUser || $voucherUser->getPassword() !== $voucherPassword) {
+                        $this->addFlash('error', 'Voucher username or voucher password is invalid.');
+
+                        return $this->redirectToRoute('grase_uam_register', [
+                            'username' => $username,
+                            'password' => $password,
+                        ]);
+                    }
+
+                    $pendingRegistration->setVoucherUsername($voucherUsername);
+                } else {
+                    $pendingRegistration->setVoucherUsername(null);
+                }
+
+                $code = (string) random_int(100000, 999999);
+                $pendingRegistration->setVerificationCode($code);
+                $pendingRegistration->setMfaExpiresAt(new \DateTime('+15 minutes'));
+                $pendingRegistration->setCreatedAt(new \DateTime());
+
+                $this->em->persist($pendingRegistration);
+                $this->em->flush();
+
+                $this->sendSelfRegistrationCode($pendingRegistration, $code);
+
+                $this->addFlash('success', 'Verification code sent.');
+
+                return $this->redirectToRoute('grase_uam_register', [
+                    'username' => $username,
+                    'password' => $password,
+                ]);
+            }
+
+            $submittedCode = trim((string) $registrationForm->get('verificationCode')->getData());
+
+            if (!$pendingRegistration->getMfaExpiresAt() || new \DateTime() > $pendingRegistration->getMfaExpiresAt()) {
+                $this->em->remove($pendingRegistration);
+                $this->em->flush();
+
+                $this->addFlash('error', 'Verification code expired. Please restart registration.');
+
+                return $this->redirectToRoute('grase_uam_login');
+            }
+
+            if ($submittedCode !== $pendingRegistration->getVerificationCode()) {
+                $this->addFlash('error', 'Invalid verification code.');
+
+                return $this->redirectToRoute('grase_uam_register', [
+                    'username' => $username,
+                    'password' => $password,
+                ]);
+            }
+
+            $groupName = $this->settingsUtils->getSettingValue(Setting::AUTO_CREATE_GROUP);
+            $group = $this->em->getRepository(Group::class)->findOneBy(['name' => $groupName]);
+
+            if (!$group) {
+                $this->addFlash('error', 'Free users group is not configured.');
+
+                return $this->redirectToRoute('grase_uam_login');
+            }
+
+            $user = new User();
+            $user->setUsername($username);
+
+            $newUserData = new UpdateUserData();
+            $newUserData->username = $username;
+            $newUserData->password = $pendingRegistration->getPassword();
+            $newUserData->comment = trim($pendingRegistration->getRealName() . ' <' . $pendingRegistration->getEmail() . '>');
+            $newUserData->primaryGroup = $group;
+
+            $newUserData->updateUser($user, $this->em, true);
+
+            $now = new \DateTime();
+
+            $profile = new UserProfile();
+            $profile->setUsername($username);
+            $profile->setFirstName($pendingRegistration->getFirstName());
+            $profile->setLastName($pendingRegistration->getLastName());
+            $profile->setEmail($pendingRegistration->getEmail());
+            $profile->setEmailVerifiedAt($now);
+            $profile->setCreatedAt($now);
+            $profile->setUpdatedAt($now);
+
+            $this->em->persist($profile);
+
+            $originalUrl = $pendingRegistration->getOriginalUrl();
+
+            $this->em->remove($pendingRegistration);
+            $this->em->flush();
+
+            if ($originalUrl) {
+                return new RedirectResponse($originalUrl);
+            }
+
+            return $this->redirectToRoute('grase_uam_login');
+        }
+
+        return $this->render(
+            'uamRegister.html.twig',
+            [
+                'username' => $username,
+                'mfaVisible' => $mfaVisible,
+                'registrationForm' => $registrationForm->createView(),
+            ]
+        );
+    }
+
+    private function sendSelfRegistrationCode(SelfRegistration $registration, string $code)
+    {
+        $this->selfRegistrationMailer->sendVerificationCode($registration, $code);
     }
 
     /**

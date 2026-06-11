@@ -10,7 +10,7 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 class SelfRegistrationSettingsData
 {
     public const SMTP_AUTH_MODE_NONE = 'none';
-    public const SMTP_AUTH_MODE_PASSWORD = 'smtp_password';
+    public const SMTP_AUTH_MODE_PASSWORD = 'password';
     public const SMTP_AUTH_MODE_GOOGLE_OAUTH2 = 'google_oauth2';
 
     public $enabled;
@@ -51,13 +51,17 @@ class SelfRegistrationSettingsData
         $this->smtpPort = $this->settingsUtils->getSettingValue(Setting::SELF_REGISTRATION_SMTP_PORT);
         $this->smtpUsername = $this->settingsUtils->getSettingValue(Setting::SELF_REGISTRATION_SMTP_USERNAME);
         $this->smtpPassword = $this->settingsUtils->getSettingValue(Setting::SELF_REGISTRATION_SMTP_PASSWORD);
-        $this->smtpAuthMode = $this->settingsUtils->getSettingValue(Setting::SELF_REGISTRATION_SMTP_AUTH_MODE) ?: self::SMTP_AUTH_MODE_PASSWORD;
+        $this->smtpFrom = $this->settingsUtils->getSettingValue(Setting::SELF_REGISTRATION_SMTP_FROM);
+        $this->smtpAuthMode = $this->settingsUtils->getSettingValue(Setting::SELF_REGISTRATION_SMTP_AUTH_MODE);
         $this->googleClientId = $this->settingsUtils->getSettingValue(Setting::SELF_REGISTRATION_GOOGLE_CLIENT_ID);
         $this->googleClientSecret = $this->settingsUtils->getSettingValue(Setting::SELF_REGISTRATION_GOOGLE_CLIENT_SECRET);
         $this->googleRefreshToken = $this->settingsUtils->getSettingValue(Setting::SELF_REGISTRATION_GOOGLE_REFRESH_TOKEN);
-        $this->smtpFrom = $this->settingsUtils->getSettingValue(Setting::SELF_REGISTRATION_SMTP_FROM);
         $this->emailSubject = $this->settingsUtils->getSettingValue(Setting::SELF_REGISTRATION_EMAIL_SUBJECT);
         $this->emailBody = $this->settingsUtils->getSettingValue(Setting::SELF_REGISTRATION_EMAIL_BODY);
+
+        if ($this->isEmptyValue($this->smtpAuthMode)) {
+            $this->smtpAuthMode = self::SMTP_AUTH_MODE_PASSWORD;
+        }
     }
 
     /**
@@ -73,6 +77,8 @@ class SelfRegistrationSettingsData
             $context->buildViolation('SMTP authentication mode is invalid.')
                 ->atPath('smtpAuthMode')
                 ->addViolation();
+
+            return;
         }
 
         $requiredFields = [
@@ -84,15 +90,15 @@ class SelfRegistrationSettingsData
         ];
 
         if (self::SMTP_AUTH_MODE_PASSWORD === $this->smtpAuthMode) {
-            $requiredFields['smtpUsername'] = 'SMTP username is required when SMTP password authentication is selected.';
-            $requiredFields['smtpPassword'] = 'SMTP password is required when SMTP password authentication is selected.';
+            $requiredFields['smtpUsername'] = 'SMTP username is required when password authentication is selected.';
+            $requiredFields['smtpPassword'] = 'SMTP password is required when password authentication is selected.';
         }
 
         if (self::SMTP_AUTH_MODE_GOOGLE_OAUTH2 === $this->smtpAuthMode) {
             $requiredFields['smtpUsername'] = 'Gmail address is required when Google OAuth2 authentication is selected.';
-            $requiredFields['googleClientId'] = 'Google OAuth2 client ID is required when Google OAuth2 authentication is selected.';
-            $requiredFields['googleClientSecret'] = 'Google OAuth2 client secret is required when Google OAuth2 authentication is selected.';
-            $requiredFields['googleRefreshToken'] = 'Google OAuth2 refresh token is required when Google OAuth2 authentication is selected.';
+            $requiredFields['googleClientId'] = 'Google client ID is required when Google OAuth2 authentication is selected.';
+            $requiredFields['googleClientSecret'] = 'Google client secret is required when Google OAuth2 authentication is selected.';
+            $requiredFields['googleRefreshToken'] = 'Google refresh token is required when Google OAuth2 authentication is selected.';
         }
 
         foreach ($requiredFields as $field => $message) {
@@ -106,21 +112,25 @@ class SelfRegistrationSettingsData
 
     public function save()
     {
+        if ($this->isEmptyValue($this->smtpAuthMode)) {
+            $this->smtpAuthMode = self::SMTP_AUTH_MODE_PASSWORD;
+        }
+
         $this->settingsUtils->updateSettingByName(Setting::SELF_REGISTRATION_ENABLED, (bool) $this->enabled);
         $this->settingsUtils->updateSettingByName(Setting::SELF_REGISTRATION_SMTP_HOST, $this->smtpHost);
         $this->settingsUtils->updateSettingByName(Setting::SELF_REGISTRATION_SMTP_PORT, (int) $this->smtpPort);
         $this->settingsUtils->updateSettingByName(Setting::SELF_REGISTRATION_SMTP_USERNAME, $this->smtpUsername);
         $this->settingsUtils->updateSettingByName(Setting::SELF_REGISTRATION_SMTP_PASSWORD, $this->smtpPassword);
-        $this->settingsUtils->updateSettingByName(Setting::SELF_REGISTRATION_SMTP_AUTH_MODE, $this->smtpAuthMode ?: self::SMTP_AUTH_MODE_PASSWORD);
+        $this->settingsUtils->updateSettingByName(Setting::SELF_REGISTRATION_SMTP_FROM, $this->smtpFrom);
+        $this->settingsUtils->updateSettingByName(Setting::SELF_REGISTRATION_SMTP_AUTH_MODE, $this->smtpAuthMode);
         $this->settingsUtils->updateSettingByName(Setting::SELF_REGISTRATION_GOOGLE_CLIENT_ID, $this->googleClientId);
         $this->settingsUtils->updateSettingByName(Setting::SELF_REGISTRATION_GOOGLE_CLIENT_SECRET, $this->googleClientSecret);
         $this->settingsUtils->updateSettingByName(Setting::SELF_REGISTRATION_GOOGLE_REFRESH_TOKEN, $this->googleRefreshToken);
-        $this->settingsUtils->updateSettingByName(Setting::SELF_REGISTRATION_SMTP_FROM, $this->smtpFrom);
         $this->settingsUtils->updateSettingByName(Setting::SELF_REGISTRATION_EMAIL_SUBJECT, $this->emailSubject);
         $this->settingsUtils->updateSettingByName(Setting::SELF_REGISTRATION_EMAIL_BODY, $this->emailBody);
     }
 
-    public static function getValidSmtpAuthModes()
+    private function getValidSmtpAuthModes()
     {
         return [
             self::SMTP_AUTH_MODE_NONE,
