@@ -35,6 +35,20 @@ class Setting
 
     public const AUTO_CREATE_GROUP = 'autocreategroup';
     public const AUTO_CREATE_PASSWORD = 'autocreatepassword';
+
+    public const SELF_REGISTRATION_ENABLED = 'selfRegistrationEnabled';
+    public const SELF_REGISTRATION_GROUP = 'selfRegistrationGroup';
+    public const SELF_REGISTRATION_SMTP_HOST = 'selfRegistrationSmtpHost';
+    public const SELF_REGISTRATION_SMTP_PORT = 'selfRegistrationSmtpPort';
+    public const SELF_REGISTRATION_SMTP_USERNAME = 'selfRegistrationSmtpUsername';
+    public const SELF_REGISTRATION_SMTP_PASSWORD = 'selfRegistrationSmtpPassword';
+    public const SELF_REGISTRATION_SMTP_FROM = 'selfRegistrationSmtpFrom';
+    public const SELF_REGISTRATION_SMTP_AUTH_MODE = 'selfRegistrationSmtpAuthMode';
+    public const SELF_REGISTRATION_GOOGLE_CLIENT_ID = 'selfRegistrationGoogleClientId';
+    public const SELF_REGISTRATION_GOOGLE_CLIENT_SECRET = 'selfRegGoogleClientSecret';
+    public const SELF_REGISTRATION_GOOGLE_REFRESH_TOKEN = 'selfRegGoogleRefreshToken';
+    public const SELF_REGISTRATION_EMAIL_SUBJECT = 'selfRegistrationEmailSubject';
+    public const SELF_REGISTRATION_EMAIL_BODY = 'selfRegistrationEmailBody';
     public const SUPPORT_CONTACT_LINK = 'supportContactLink';
     public const SUPPORT_CONTACT_NAME = 'supportContactName';
     public const WEBSITE_LINK = 'websiteLink';
@@ -46,16 +60,28 @@ class Setting
     public const NETWORK_LAN_MASK = 'networkLanMask';
     public const NETWORK_WAN_INTERFACE = 'networkWanInterface';
     public const NETWORK_DNS_SERVERS = 'networkDNSServers';
-    public const NETWORK_BOGUS_NX = 'networkBogusNX'; // IP addresses that are bogus NX records, so should be converted to a NX record
+    public const NETWORK_BOGUS_NX = 'networkBogusNX';
 
     public const FIRST_RUN_WIZARD_VERSION = 'firstRunWizard';
 
     public const BOOLEAN_SETTINGS = [
+        self::SELF_REGISTRATION_ENABLED,
     ];
 
     public const STRING_SETTINGS = [
         self::AUTO_CREATE_GROUP,
         self::AUTO_CREATE_PASSWORD,
+        self::SELF_REGISTRATION_GROUP,
+        self::SELF_REGISTRATION_SMTP_HOST,
+        self::SELF_REGISTRATION_SMTP_USERNAME,
+        self::SELF_REGISTRATION_SMTP_PASSWORD,
+        self::SELF_REGISTRATION_SMTP_FROM,
+        self::SELF_REGISTRATION_SMTP_AUTH_MODE,
+        self::SELF_REGISTRATION_GOOGLE_CLIENT_ID,
+        self::SELF_REGISTRATION_GOOGLE_CLIENT_SECRET,
+        self::SELF_REGISTRATION_GOOGLE_REFRESH_TOKEN,
+        self::SELF_REGISTRATION_EMAIL_SUBJECT,
+        self::SELF_REGISTRATION_EMAIL_BODY,
         self::SUPPORT_CONTACT_LINK,
         self::SUPPORT_CONTACT_NAME,
         self::WEBSITE_LINK,
@@ -69,6 +95,7 @@ class Setting
     public const NUMERIC_SETTINGS = [
         self::USERNAME_LENGTH,
         self::PASSWORD_LENGTH,
+        self::SELF_REGISTRATION_SMTP_PORT,
     ];
 
     public const ARRAY_SETTINGS = [
@@ -78,69 +105,41 @@ class Setting
         self::TIME_OPTIONS,
     ];
 
-    /**
-     * Setting constructor.
-     *
-     * @param string $name
-     */
     public function __construct($name)
     {
         $this->setName($name);
     }
 
-    /**
-     * @return string
-     */
     public function getName()
     {
         return $this->name;
     }
 
-    /**
-     * @param string $name
-     */
     public function setName($name)
     {
         $this->name = $name;
     }
 
-    /**
-     * @return mixed
-     */
     public function getValue()
     {
         return json_decode($this->getRawValue());
     }
 
-    /**
-     * @param mixed $value
-     */
     public function setValue($value)
     {
         $this->setRawValue(json_encode($value));
     }
 
-    /**
-     * @return string
-     */
     public function getRawValue()
     {
         return $this->value;
     }
 
-    /**
-     * @param string $value
-     */
     public function setRawValue($value)
     {
         $this->value = $value;
     }
 
-    /**
-     * Define a validator for value's so they'll always be proper JSON going forward
-     *
-     * @param ClassMetadata $metadata
-     */
     public static function loadValidatorMetadata(ClassMetadata $metadata)
     {
         $metadata->addPropertyConstraint('value', new Json());
