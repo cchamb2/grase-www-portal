@@ -1,0 +1,58 @@
+<section class="subscribe-panel subscribe-magenta">
+    <h4>Purchase</h4>
+
+    <form method="post" action="{{ path('grase_user_subscribe', {username: user.username}) }}">
+        <input type="hidden" name="stage" value="purchase">
+
+        <div class="subscribe-row">
+            <div class="subscribe-field">
+                <label for="timeHoursPerDay">Access Time</label>
+                <select id="timeHoursPerDay" name="timeHoursPerDay">
+                    {% for value, label in timeOptions %}
+                        <option value="{{ value }}" {% if purchaseData.timeHoursPerDay == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="subscribe-field">
+                <label for="bandwidthMb">Bandwidth</label>
+                <select id="bandwidthMb" name="bandwidthMb">
+                    {% for value, label in bandwidthOptions %}
+                        <option value="{{ value }}" {% if purchaseData.bandwidthMb == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="subscribe-row">
+            <div class="subscribe-field">
+                <label for="displayCurrency">Show Prices In</label>
+                <select id="displayCurrency" name="displayCurrency">
+                    {% for code, label in supportedCurrencies %}
+                        <option value="{{ code }}" {% if purchaseData.displayCurrency == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        {% if pricingResult %}
+            <div class="subscribe-summary subscribe-total-box">
+                <div><strong>Access Time:</strong> {{ pricingResult.timeHoursPerDay }} hours/day</div>
+                <div><strong>Bandwidth:</strong> {{ bandwidthOptions[pricingResult.bandwidthMb] is defined ? bandwidthOptions[pricingResult.bandwidthMb] : pricingResult.bandwidthMb ~ ' MB' }}</div>
+                {% if pricingResult.discountPercent > 0 %}
+                    <div><strong>Combined Discount:</strong> {{ pricingResult.discountPercent }}%</div>
+                {% endif %}
+                <div>
+                    <strong>Approx Total:</strong>
+                    {{ currencyEstimator.format(pricingResult.displayAmount, pricingResult.displayCurrency) }}
+                    {{ pricingResult.displayCurrency }}
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="subscribe-actions">
+            <button class="btn btn-primary" type="submit">Continue</button>
+            <a class="btn btn-secondary" href="{{ path('grase_uam_login') }}">Cancel</a>
+        </div>
+    </form>
+</section>

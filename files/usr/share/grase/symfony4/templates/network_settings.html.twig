@@ -5,75 +5,135 @@
 {% endblock page_title %}
 
 {% block content %}
+    <style>
+        .network-settings-form {
+            max-width: 760px;
+        }
+
+        .network-settings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            column-gap: 2rem;
+            row-gap: 0.35rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .network-settings-grid .form-group,
+        .network-settings-single .form-group,
+        .network-settings-dns .form-group {
+            margin-bottom: 0.35rem;
+        }
+
+        .network-settings-single {
+            max-width: 360px;
+            margin-bottom: 1.2rem;
+        }
+
+        .network-settings-dns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            column-gap: 1rem;
+            max-width: 520px;
+            margin-bottom: 1.2rem;
+        }
+
+        .network-settings-actions {
+            margin-bottom: 0.8rem;
+        }
+
+        .network-settings-reboot-note {
+            margin-top: 0.5rem;
+        }
+
+        .network-settings-hidden {
+            display: none;
+        }
+
+        @media (max-width: 800px) {
+            .network-settings-grid,
+            .network-settings-dns {
+                display: block;
+            }
+
+            .network-settings-single {
+                max-width: none;
+            }
+        }
+    </style>
+
     <h3>{% trans %}grase.network-settings.title{% endtrans %}</h3>
 
     <p>{% trans %}grase.network-settings.information{% endtrans %}</p>
 
-    <div class="settings-form-wrapper">
+    <div class="settings-form-wrapper network-settings-form">
         {{ form_start(networkSettingsForm) }}
 
         <div class="my-custom-class-for-errors">
             {{ form_errors(networkSettingsForm) }}
         </div>
 
-        <div class="settings-form-section">
-            {{ form_row(networkSettingsForm.lanIpAddress) }}
-            {{ form_row(networkSettingsForm.lanNetworkMask) }}
-            {{ form_row(networkSettingsForm.lanNetworkInterface) }}
-            {{ form_row(networkSettingsForm.wanNetworkInterface) }}
+        <div class="network-settings-grid">
+            <div>
+                {{ form_label(networkSettingsForm.wanNetworkInterface, 'WAN Interface') }}
+                {{ form_widget(networkSettingsForm.wanNetworkInterface) }}
+                {{ form_errors(networkSettingsForm.wanNetworkInterface) }}
+            </div>
+            <div>
+                {{ form_label(networkSettingsForm.lanNetworkInterface, 'LAN Interface') }}
+                {{ form_widget(networkSettingsForm.lanNetworkInterface) }}
+                {{ form_errors(networkSettingsForm.lanNetworkInterface) }}
+            </div>
+
+            <div>
+                {{ form_widget(networkSettingsForm.wanIpAddress, {'attr': {'placeholder': 'WAN IP'}}) }}
+                {{ form_errors(networkSettingsForm.wanIpAddress) }}
+            </div>
+            <div>
+                {{ form_widget(networkSettingsForm.lanIpAddress, {'attr': {'placeholder': 'LAN IP'}}) }}
+                {{ form_errors(networkSettingsForm.lanIpAddress) }}
+            </div>
+
+            <div>
+                {{ form_widget(networkSettingsForm.wanNetworkMask, {'attr': {'placeholder': 'WAN Subnet'}}) }}
+                {{ form_errors(networkSettingsForm.wanNetworkMask) }}
+            </div>
+            <div>
+                {{ form_widget(networkSettingsForm.lanNetworkMask, {'attr': {'placeholder': 'LAN Subnet'}}) }}
+                {{ form_errors(networkSettingsForm.lanNetworkMask) }}
+            </div>
         </div>
 
-        <div class="settings-form-section">
-            {{ form_row(networkSettingsForm.dnsServers) }}
+        <div class="network-settings-single">
+            <label>Gateway</label>
+            {{ form_widget(networkSettingsForm.wanGateway, {'attr': {'placeholder': 'WAN Gateway'}}) }}
+            {{ form_errors(networkSettingsForm.wanGateway) }}
+        </div>
+
+        <label>DNS Servers</label>
+        <div class="network-settings-dns">
+            <div>
+                {{ form_widget(networkSettingsForm.dnsServer1, {'attr': {'placeholder': 'DNS #1'}}) }}
+                {{ form_errors(networkSettingsForm.dnsServer1) }}
+            </div>
+            <div>
+                {{ form_widget(networkSettingsForm.dnsServer2, {'attr': {'placeholder': 'DNS #2'}}) }}
+                {{ form_errors(networkSettingsForm.dnsServer2) }}
+            </div>
+        </div>
+
+        <div class="network-settings-hidden">
             {{ form_row(networkSettingsForm.bogusNxDomains) }}
         </div>
 
-        {{ form_rest(networkSettingsForm) }}
+        <div class="network-settings-actions">
+            {{ form_widget(networkSettingsForm.submit, {'attr': {'class': 'btn btn-primary'}}) }}
+            {{ form_widget(networkSettingsForm.cancel, {'attr': {'class': 'btn btn-secondary'}}) }}
+        </div>
+
+        <p class="network-settings-reboot-note">
+            <strong>Note:</strong> Changes to network settings require a system reboot to take effect.
+        </p>
+
         {{ form_end(networkSettingsForm) }}
     </div>
-{% endblock %}
-
-{% block javascripts_inline %}
-    <script>
-        function pageJs($) {
-            function setup_add_dns_servers() {
-                var $collectionHolder;
-                var $addNewButton = $('<a class="add_dnsServers_button"><i class="material-icons">add_circle</i></a>');
-                var $newLinkDiv = $('<div></div>').append($addNewButton);
-
-                $collectionHolder = $('#network_settings_dnsServers').append($newLinkDiv);
-                $collectionHolder.data('index', $collectionHolder.find('input').length);
-
-                $addNewButton.on('click', function (e) {
-                    addInputPrototype($collectionHolder, $newLinkDiv);
-                });
-            }
-
-            function setup_add_bogus_nx_servers() {
-                var $collectionHolder;
-                var $addNewButton = $('<a class="add_bogusNxDomains_button"><i class="material-icons">add_circle</i></a>');
-                var $newLinkDiv = $('<div></div>').append($addNewButton);
-
-                $collectionHolder = $('#network_settings_bogusNxDomains').append($newLinkDiv);
-                $collectionHolder.data('index', $collectionHolder.find('input').length);
-
-                $addNewButton.on('click', function (e) {
-                    addInputPrototype($collectionHolder, $newLinkDiv);
-                });
-            }
-
-            function addInputPrototype($collectionHolder, $newButtonElement) {
-                var prototype = $collectionHolder.data('prototype');
-                var index = $collectionHolder.data('index');
-                var newForm = prototype;
-
-                newForm = newForm.replace(/__name__/g, index);
-                $collectionHolder.data('index', index + 1);
-                $newButtonElement.before(newForm);
-            }
-
-            setup_add_dns_servers();
-            setup_add_bogus_nx_servers();
-        }
-    </script>
 {% endblock %}

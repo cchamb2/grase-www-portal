@@ -6,6 +6,7 @@ use App\Data\SelfRegistrationSettingsData;
 use App\Entity\SelfRegistration;
 use App\Entity\Setting;
 use App\Util\SettingsUtils;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Mailer\Mailer;
 use Symfony\Component\Mailer\Transport;
 use Symfony\Component\Mailer\Transport\Smtp\Auth\XOAuth2Authenticator;
@@ -20,28 +21,50 @@ class SelfRegistrationMailer
     /** @var GoogleOAuth2AccessTokenProvider */
     private $googleOAuth2AccessTokenProvider;
 
-    public function __construct(SettingsUtils $settingsUtils, GoogleOAuth2AccessTokenProvider $googleOAuth2AccessTokenProvider)
-    {
+    /** @var LoggerInterface */
+    private $logger;
+
+    public function __construct(
+        SettingsUtils $settingsUtils,
+        GoogleOAuth2AccessTokenProvider $googleOAuth2AccessTokenProvider,
+        LoggerInterface $logger
+    ) {
         $this->settingsUtils = $settingsUtils;
         $this->googleOAuth2AccessTokenProvider = $googleOAuth2AccessTokenProvider;
+        $this->logger = $logger;
     }
 
     public function sendVerificationCode(SelfRegistration $registration, string $code)
     {
-        $mailer = new Mailer($this->buildTransport());
+        try {
+            $mailer = new Mailer($this->buildTransport());
 
-        $from = $this->settingsUtils->getSettingValue(Setting::SELF_REGISTRATION_SMTP_FROM);
-        $subject = $this->settingsUtils->getSettingValue(Setting::SELF_REGISTRATION_EMAIL_SUBJECT);
-        $body = $this->settingsUtils->getSettingValue(Setting::SELF_REGISTRATION_EMAIL_BODY);
-        $body = str_replace('{{ code }}', $code, $body);
+            $from = $this->settingsUtils->getSettingValue(Setting::SELF_REGISTRATION_SMTP_FROM);
+            $subject = $this->settingsUtils->getSettingValue(Setting::SELF_REGISTRATION_EMAIL_SUBJECT);
+            $body = $this->settingsUtils->getSettingValue(Setting::SELF_REGISTRATION_EMAIL_BODY);
+            $body = str_replace('{{ code }}', $code, $body);
 
-        $email = (new Email())
-            ->from($from)
-            ->to($registration->getEmail())
-            ->subject($subject)
-            ->text($body);
+            $email = (new Email())
+                ->from($from)
+                ->to($registration->getEmail())
+                ->subject($subject)
+                ->text($body);
 
-        $mailer->send($email);
+            $mailer->send($email);
+        } catch (\Throwable $exception) {
+            $this->logger->error('Self-registration verification email failed.', [
+                'username' => $registration->getUsername(),
+                'email' => $registration->getEmail(),
+                'auth_mode' => $this->settingsUtils->getSettingValue(Setting::SELF_REGISTRATION_SMTP_AUTH_MODE),
+                'smtp_host' => $this->settingsUtils->getSettingValue(Setting::SELF_REGISTRATION_SMTP_HOST),
+                'smtp_port' => $this->settingsUtils->getSettingValue(Setting::SELF_REGISTRATION_SMTP_PORT),
+                'smtp_username' => $this->settingsUtils->getSettingValue(Setting::SELF_REGISTRATION_SMTP_USERNAME),
+                'exception_class' => get_class($exception),
+                'exception_message' => $exception->getMessage(),
+            ]);
+
+            throw $exception;
+        }
     }
 
     private function buildTransport()

@@ -3,8 +3,12 @@
 namespace App\Controller;
 
 use App\Data\NetworkSettingsData;
+use App\Data\PremiumPricingSettingsData;
+use App\Data\SelfRegistrationSettingsData;
 use App\Entity\Setting;
 use App\Form\NetworkSettings;
+use App\Form\PremiumPricingSettings;
+use App\Form\SelfRegistrationSettings;
 use App\Form\SettingType;
 use App\Util\SettingsUtils;
 use App\Util\SystemUtils;
@@ -76,8 +80,11 @@ class SettingController extends AbstractController
 
         $form->handleRequest($request);
 
+        if ($form->isSubmitted() && $form->get('cancel')->isClicked()) {
+            return $this->redirectToRoute('grase_settings_network');
+        }
+
         if ($form->isSubmitted() && $form->isValid()) {
-            // Update network data
             $networkSettingsData->save();
 
             $updateCommands = [
@@ -122,6 +129,72 @@ class SettingController extends AbstractController
             'network_settings.html.twig',
             [
                 'networkSettingsForm' => $form->createView(),
+            ]
+        );
+    }
+
+    /**
+     * @Route("/self-registration", name="self_registration")
+     *
+     * @param Request $request
+     *
+     * @return Response
+     */
+    public function selfRegistrationSettingsAction(Request $request)
+    {
+        $this->denyAccessUnlessGranted('ROLE_SUPERADMIN');
+
+        $selfRegistrationSettingsData = new SelfRegistrationSettingsData($this->settingsUtils);
+        $form = $this->createForm(SelfRegistrationSettings::class, $selfRegistrationSettingsData);
+
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $selfRegistrationSettingsData->save();
+            $this->settingsUtils->flushChangedSettings();
+
+            $this->addFlash('success', 'Self registration settings saved');
+
+            return $this->redirectToRoute('grase_settings_self_registration');
+        }
+
+        return $this->render(
+            'self_registration_settings.html.twig',
+            [
+                'selfRegistrationSettingsForm' => $form->createView(),
+            ]
+        );
+    }
+
+    /**
+     * @Route("/premium-pricing", name="premium_pricing")
+     *
+     * @param Request $request
+     *
+     * @return Response
+     */
+    public function premiumPricingSettingsAction(Request $request)
+    {
+        $this->denyAccessUnlessGranted('ROLE_SUPERADMIN');
+
+        $premiumPricingSettingsData = new PremiumPricingSettingsData($this->settingsUtils);
+        $form = $this->createForm(PremiumPricingSettings::class, $premiumPricingSettingsData);
+
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $premiumPricingSettingsData->save();
+            $this->settingsUtils->flushChangedSettings();
+
+            $this->addFlash('success', 'Premium pricing settings saved');
+
+            return $this->redirectToRoute('grase_settings_premium_pricing');
+        }
+
+        return $this->render(
+            'premium_pricing_settings.html.twig',
+            [
+                'premiumPricingSettingsForm' => $form->createView(),
             ]
         );
     }

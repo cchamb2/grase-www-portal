@@ -21,7 +21,8 @@
         </div>
 
         <div class="row">
-            <div class="col-md-6">
+            <div class="col-lg-6">
+
                 <div class="card card-outline card-primary">
                     <div class="card-header">
                         <h4 class="card-title">SMTP Delivery</h4>
@@ -35,12 +36,14 @@
                         {{ form_row(selfRegistrationSettingsForm.smtpAuthMode) }}
                     </div>
                 </div>
+
             </div>
 
-            <div class="col-md-6">
+            <div class="col-lg-6">
+
                 <div class="card card-outline card-secondary">
                     <div class="card-header">
-                        <h4 class="card-title">Google OAuth2</h4>
+                        <h4 class="card-title">Google / Gmail OAuth2</h4>
                     </div>
                     <div class="card-body">
                         {{ form_row(selfRegistrationSettingsForm.googleClientId) }}
@@ -48,20 +51,24 @@
                         {{ form_row(selfRegistrationSettingsForm.googleRefreshToken) }}
                     </div>
                 </div>
+
+                <div class="card card-outline card-info">
+                    <div class="card-header">
+                        <h4 class="card-title">Verification Email Template</h4>
+                    </div>
+                    <div class="card-body">
+                        {{ form_row(selfRegistrationSettingsForm.emailSubject) }}
+                        {{ form_row(selfRegistrationSettingsForm.emailBody) }}
+                    </div>
+                </div>
+
             </div>
         </div>
 
-        <div class="card card-outline card-info">
-            <div class="card-header">
-                <h4 class="card-title">Verification Email</h4>
-            </div>
-            <div class="card-body">
-                {{ form_row(selfRegistrationSettingsForm.emailSubject) }}
-                {{ form_row(selfRegistrationSettingsForm.emailBody) }}
-            </div>
+        <div class="mt-3">
+            {{ form_rest(selfRegistrationSettingsForm) }}
         </div>
 
-        {{ form_rest(selfRegistrationSettingsForm) }}
         {{ form_end(selfRegistrationSettingsForm) }}
     </div>
 
@@ -75,7 +82,7 @@
         }
 
         .self-registration-settings-form textarea {
-            min-height: 120px;
+            min-height: 90px;
         }
     </style>
 {% endblock %}

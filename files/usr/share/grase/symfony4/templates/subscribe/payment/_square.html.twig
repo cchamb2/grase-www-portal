@@ -1,0 +1,108 @@
+<div id="square-client-status" class="subscribe-note">Loading secure Square card entry...</div>
+<div id="square-card-container"></div>
+<div id="square-payment-errors" class="text-danger subscribe-note"></div>
+<input id="square-source-id" type="hidden" name="source_id" value="">
+
+<script>
+window.addEventListener('DOMContentLoaded', function () {
+    var form = document.getElementById('subscribe-payment-form');
+    var statusBox = document.getElementById('square-client-status');
+    var errorBox = document.getElementById('square-payment-errors');
+    var sourceInput = document.getElementById('square-source-id');
+    var submitButton = document.getElementById('payment-submit-button');
+
+    function setStatus(message) {
+        if (statusBox) {
+            statusBox.textContent = message;
+        }
+    }
+
+    function setError(message) {
+        if (errorBox) {
+            errorBox.textContent = message;
+        }
+    }
+
+    if (!form || !statusBox || !errorBox || !sourceInput || !submitButton) {
+        return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = 'Waiting for secure card entry';
+
+    setStatus('Origin=' + window.location.origin + ' SecureContext=' + window.isSecureContext);
+
+    if (!window.isSecureContext) {
+        setError('Secure card entry requires HTTPS. See the sysop manual for payment processing requirements.');
+        return;
+    }
+
+    var script = document.createElement('script');
+    script.src = {{ squareSdkUrl|json_encode|raw }};
+
+    script.onload = async function () {
+        try {
+            if (!window.Square || !window.Square.payments) {
+                setError('Square payment library loaded, but payment support is unavailable.');
+                return;
+            }
+
+            setStatus('Creating secure Square payment object...');
+
+            var payments = window.Square.payments(
+                {{ squareApplicationId|json_encode|raw }},
+                {{ squareLocationId|json_encode|raw }}
+            );
+
+            setStatus('Creating secure card entry...');
+
+            var card = await payments.card();
+
+            setStatus('Attaching secure card entry...');
+
+            await card.attach('#square-card-container');
+
+            setStatus('Secure card entry is ready.');
+            submitButton.disabled = false;
+            submitButton.textContent = 'Submit Payment';
+
+            form.addEventListener('submit', async function (event) {
+                if (sourceInput.value) {
+                    return;
+                }
+
+                event.preventDefault();
+                setError('');
+                submitButton.disabled = true;
+                submitButton.textContent = 'Processing...';
+
+                try {
+                    var result = await card.tokenize();
+
+                    if (result.status === 'OK') {
+                        sourceInput.value = result.token;
+                        form.submit();
+                        return;
+                    }
+
+                    setError('Transaction declined. Double check your details or check with your credit card company.');
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'Submit Payment';
+                } catch (error) {
+                    setError(error.message || 'Square payment tokenization failed.');
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'Submit Payment';
+                }
+            });
+        } catch (error) {
+            setError(error.message || 'Square payment setup failed.');
+        }
+    };
+
+    script.onerror = function () {
+        setError('Square payment library could not be loaded.');
+    };
+
+    document.head.appendChild(script);
+});
+</script>

@@ -11,38 +11,42 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
-/**
- * Class UserType
- * Form for creating/editing Radius users
- */
 class UserType extends AbstractType
 {
-    /**
-     * @param FormBuilderInterface $builder
-     * @param array                $options
-     */
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $disableEditUsername = true;
         $passwordPlaceholder = 'grase.form.user.change_password_placeholder';
         $submitButtonLabel = 'grase.form.user.submit.update';
         $passwordRequired = false;
+
         if ($options['create']) {
             $disableEditUsername = false;
             $passwordPlaceholder = 'grase.form.user.password_placeholder';
             $submitButtonLabel = 'grase.form.user.submit.create';
             $passwordRequired = true;
         }
+
         $builder
             ->add('username', TextType::class, [
                 'disabled' => $disableEditUsername,
             ])
-
             ->add('password', TextType::class, [
                 'attr'     => ['placeholder' => $passwordPlaceholder],
                 'required' => $passwordRequired,
             ])
-            ->add('comment')
+            ->add('firstName', TextType::class, [
+                'label' => 'First Name',
+                'mapped' => false,
+                'required' => false,
+                'data' => $options['profile_first_name'],
+            ])
+            ->add('lastName', TextType::class, [
+                'label' => 'Last Name',
+                'mapped' => false,
+                'required' => false,
+                'data' => $options['profile_last_name'],
+            ])
             ->add('primaryGroup', EntityType::class, [
                 'class'        => Group::class,
                 'choice_label' => 'name',
@@ -55,41 +59,29 @@ class UserType extends AbstractType
                 'help'     => 'grase.form.user.lockReason.help',
                 'required' => false,
             ])
-        ;
-        /*->add(
-            'expiry',
-            null,
-            [
-                'attr' => ['placeholder' => 'grase.form.NoExpiry'],
-                'label' => 'grase.form.expiry'
-            ]
-        )*/
-        $builder->add('dataLimit', DataLimitType::class, [
-            'label'  => 'grase.form.user.datalimit.title',
-            'create' => $options['create'],
-        ]);
-        $builder->add('timeLimit', TimeLimitType::class, [
-            'label'  => 'grase.form.user.timelimit.title',
-            'create' => $options['create'],
-        ]);
-
-        $builder
+            ->add('dataLimit', DataLimitType::class, [
+                'label'  => 'grase.form.user.datalimit.title',
+                'create' => $options['create'],
+            ])
+            ->add('timeLimit', TimeLimitType::class, [
+                'label'  => 'grase.form.user.timelimit.title',
+                'create' => $options['create'],
+            ])
             ->add('save', SubmitType::class, ['label' => $submitButtonLabel]);
     }
 
-    /**
-     * @param OptionsResolver $resolver
-     */
     public function configureOptions(OptionsResolver $resolver)
     {
-        $resolver->setDefaults(
-            [
-                'data_class' => UpdateUserData::class,
-                'create'     => false,
-            ]
-        );
+        $resolver->setDefaults([
+            'data_class' => UpdateUserData::class,
+            'create' => false,
+            'profile_first_name' => '',
+            'profile_last_name' => '',
+        ]);
 
         $resolver->setRequired('create');
         $resolver->setAllowedTypes('create', 'boolean');
+        $resolver->setAllowedTypes('profile_first_name', 'string');
+        $resolver->setAllowedTypes('profile_last_name', 'string');
     }
 }

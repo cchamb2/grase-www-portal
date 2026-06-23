@@ -1,0 +1,163 @@
+{% extends "layout.html.twig" %}
+
+{% block page_title %}
+    {% trans %}Premium Pricing{% endtrans %}
+{% endblock page_title %}
+
+{% block content %}
+    <style>
+        .premium-pricing-layout {
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+        }
+
+        .premium-pricing-left,
+        .premium-pricing-right {
+            flex: 1 1 0;
+        }
+
+        .premium-pricing-row {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+            margin-bottom: 0.8rem;
+        }
+
+        .premium-pricing-third {
+            flex: 0 0 31%;
+        }
+
+        .premium-pricing-half {
+            flex: 0 0 48%;
+        }
+
+        .vendor-details {
+            display: none;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 1rem;
+        }
+
+        @media (max-width: 1000px) {
+            .premium-pricing-layout,
+            .premium-pricing-row {
+                display: block;
+            }
+
+            .premium-pricing-third,
+            .premium-pricing-half {
+                max-width: none;
+                margin-bottom: 0.8rem;
+            }
+        }
+    </style>
+
+    <h3>{% trans %}Premium Pricing{% endtrans %}</h3>
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    {{ form_start(premiumPricingSettingsForm) }}
+
+    <div class="premium-pricing-layout">
+        <section class="premium-pricing-left">
+            <div class="payment-requirements" style="border:1px solid #ccc; border-radius:4px; padding:1rem; margin-bottom:1rem;">
+                <h4>Payment Technical Requirements</h4>
+                <p class="help-block">
+                    See the sysop manual for details on these settings.
+                </p>
+
+                <div class="premium-pricing-row">
+                    <div class="premium-pricing-half">
+                        {{ form_row(premiumPricingSettingsForm.paymentPortalHostname) }}
+                    </div>
+                    <div class="premium-pricing-half">
+                        {{ form_row(premiumPricingSettingsForm.paymentHttpsStatus) }}
+                    </div>
+                </div>
+
+                <div class="premium-pricing-row">
+                    <div class="premium-pricing-half">
+                        {{ form_row(premiumPricingSettingsForm.paymentTlsCertificatePath) }}
+                    </div>
+                    <div class="premium-pricing-half">
+                        {{ form_row(premiumPricingSettingsForm.paymentTlsPrivateKeyPath) }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="premium-pricing-row" style="margin-bottom:1rem;">
+                <div class="premium-pricing-half">
+                    {{ form_row(premiumPricingSettingsForm.paymentVendor) }}
+                </div>
+            </div>
+
+            {% include 'premium_pricing/vendors/_stripe.html.twig' %}
+            {% include 'premium_pricing/vendors/_paypal.html.twig' %}
+            {% include 'premium_pricing/vendors/_square.html.twig' %}
+            {% include 'premium_pricing/vendors/_authorize_net.html.twig' %}
+            {% include 'premium_pricing/vendors/_external.html.twig' %}
+        </section>
+
+        <section class="premium-pricing-right">
+            <div class="premium-pricing-row">
+                <div class="premium-pricing-third">
+                    {{ form_row(premiumPricingSettingsForm.pricePerHour) }}
+                </div>
+                <div class="premium-pricing-third">
+                    {{ form_row(premiumPricingSettingsForm.pricePerMb) }}
+                </div>
+                <div class="premium-pricing-third">
+                    {{ form_row(premiumPricingSettingsForm.discountForBothPercent) }}
+                </div>
+            </div>
+
+            <div class="premium-pricing-row">
+                <div class="premium-pricing-half">
+                    {{ form_row(premiumPricingSettingsForm.locationCurrency) }}
+                </div>
+            </div>
+
+            <div class="premium-pricing-row">
+                <div class="premium-pricing-half">
+                    {{ form_row(premiumPricingSettingsForm.defaultFreeDailyTimeHours) }}
+                </div>
+                <div class="premium-pricing-half">
+                    {{ form_row(premiumPricingSettingsForm.defaultFreeBandwidthMb) }}
+                </div>
+            </div>
+
+            <p>
+                {{ form_widget(premiumPricingSettingsForm.submit, {'attr': {'class': 'btn btn-primary'}}) }}
+                <a class="btn btn-secondary" href="{{ path('grase_radmin_homepage') }}">{% trans %}Cancel{% endtrans %}</a>
+            </p>
+        </section>
+    </div>
+
+    {{ form_end(premiumPricingSettingsForm) }}
+{% endblock %}
+
+{% block javascripts_inline %}
+    <script>
+        function pageJs($) {
+            function updatePaymentVendorDetails() {
+                var vendor = $('#premium_pricing_settings_paymentVendor').val();
+
+                $('.vendor-details').hide();
+
+                if (vendor && vendor !== 'none') {
+                    $('#vendor-details-' + vendor).show();
+                }
+            }
+
+            $('#premium_pricing_settings_paymentVendor').change(updatePaymentVendorDetails);
+            updatePaymentVendorDetails();
+        };
+    </script>
+{% endblock %}

@@ -234,7 +234,7 @@ class User
      */
     public function getExpiryCheck()
     {
-        $criteria = Criteria::create()->where(Criteria::expr()->eq('attribute', 'Expiration'));
+        $criteria = Criteria::create()->where(Criteria::expr()->eq('attribute', Check::EXPIRATION));
 
         return $this->getRadiuscheck()->matching($criteria)->first();
     }

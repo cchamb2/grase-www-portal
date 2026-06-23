@@ -2,22 +2,23 @@
 
 {% block navbar %}{% endblock %}
 
-{% block bodyclass %}hold-transition login-page layout-footer-fixed{% endblock %}
+{% block bodyclass %}hold-transition layout-footer-fixed uam-register-page{% endblock %}
 
 {% block body %}
-<div class="wrapper">
-    <div class="h-100">
+<div class="wrapper uam-register-wrapper">
+    <div class="uam-register-container">
         <div class="uam-brand">
             <img src="{{ asset('build/images/grase_512.png') }}" height="100px"/><br/><a><b>Grase</b>Hotspot</a>
         </div>
 
         <div class="uam-page-layout">
-            <div class="login-box-uam register-box-uam">
+            <div class="register-box-uam">
                 <div class="card" id="registerform">
                     <div class="card-header">
-                        <h3 class="card-title text-center">Register</h3>
+                        <h3 class="card-title">Register</h3>
                     </div>
-                    <div class="login-box-body card-body">
+
+                    <div class="card-body">
                         {% for message in app.flashes('error') %}
                             <div class="alert alert-danger">{{ message }}</div>
                         {% endfor %}
@@ -26,41 +27,55 @@
                             <div class="alert alert-success">{{ message }}</div>
                         {% endfor %}
 
-                        <p>
-                            Username: <strong>{{ username }}</strong>
-                            <span class="text-muted">fixed/read-only</span>
-                        </p>
-
                         {{ form_start(registrationForm) }}
-                            {% if mfaVisible %}
-                                <div class="card mt-3 mb-3">
-                                    <div class="card-body">
-                                        <p>Please enter the code you received at that email.</p>
-                                        {{ form_row(registrationForm.verificationCode) }}
-                                    </div>
+
+                        <div class="registration-grid">
+                            <div class="field username-field">
+                                <div class="form-group">
+                                    <label>Username</label>
+                                    <input type="text" class="form-control" value="{{ username }}" readonly>
                                 </div>
-                            {% else %}
+                            </div>
+
+                            <div class="field password-field">
                                 {{ form_row(registrationForm.confirmPassword) }}
+                            </div>
 
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        {{ form_row(registrationForm.firstName) }}
-                                        {{ form_row(registrationForm.lastName) }}
-                                        {{ form_row(registrationForm.email) }}
-                                    </div>
+                            <div class="field voucher-username-field">
+                                {{ form_row(registrationForm.voucherUsername) }}
+                            </div>
 
-                                    <div class="col-md-6">
-                                        {{ form_row(registrationForm.voucherUsername) }}
-                                        {{ form_row(registrationForm.voucherPassword) }}
-                                        <p class="text-muted">optional</p>
-                                    </div>
+                            <div class="field first-name-field">
+                                {{ form_row(registrationForm.firstName) }}
+                            </div>
+
+                            <div class="field last-name-field">
+                                {{ form_row(registrationForm.lastName) }}
+                            </div>
+
+                            <div class="field voucher-password-field">
+                                {{ form_row(registrationForm.voucherPassword) }}
+                            </div>
+
+                            <div class="field email-field">
+                                {{ form_row(registrationForm.email) }}
+                            </div>
+
+                            {% if mfaVisible %}
+                                <div class="field response-code-field">
+                                    {{ form_row(registrationForm.verificationCode) }}
                                 </div>
                             {% endif %}
 
-                            <div class="uam-secondary-actions">
-                                {{ form_row(registrationForm.submit, {'attr': {'class': 'btn btn-primary btn-block btn-flat'}}) }}
-                                <button type="submit" name="cancel" value="1" formnovalidate class="btn btn-secondary btn-block btn-flat">Cancel</button>
+                            <div class="submit-field">
+                                {{ form_row(registrationForm.submit, {'attr': {'class': 'btn btn-primary btn-flat'}}) }}
                             </div>
+
+                            <div class="cancel-field">
+                                <button type="submit" name="cancel" value="1" formnovalidate class="btn btn-secondary btn-flat">Cancel</button>
+                            </div>
+                        </div>
+
                         {{ form_end(registrationForm) }}
                     </div>
                 </div>
@@ -76,20 +91,91 @@
 
 {% block stylesheets %}
 {{ parent() }}
-    <style>
-        .main-footer {
-            margin-left: 0;
-            flex-shrink: 0;
+<style>
+    html,
+    body {
+        min-height: 100%;
+    }
+
+    .uam-register-page {
+        background: #e9ecef;
+    }
+
+    .uam-register-wrapper,
+    .uam-register-container,
+    .uam-page-layout {
+        width: 100%;
+    }
+
+    .uam-page-layout {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+    }
+
+    .register-box-uam {
+        width: 1200px !important;
+        max-width: 96vw !important;
+    }
+
+    .registration-grid {
+        display: grid;
+        grid-template-columns: 260px 260px 260px;
+        column-gap: 42px;
+        row-gap: 14px;
+        align-items: end;
+    }
+
+    .registration-grid .form-group {
+        margin-bottom: 0;
+    }
+
+    .registration-grid .form-control {
+        width: 100%;
+    }
+
+    .email-field {
+        grid-column: 1 / 3;
+    }
+
+    .response-code-field {
+        grid-column: 1 / 2;
+    }
+
+    .submit-field,
+    .cancel-field {
+        margin-top: 18px;
+    }
+
+    .submit-field {
+        grid-column: 1 / 2;
+    }
+
+    .cancel-field {
+        grid-column: 2 / 3;
+    }
+
+    .submit-field .btn,
+    .cancel-field .btn {
+        width: 110px;
+    }
+
+    .main-footer {
+        margin-left: 0;
+        flex-shrink: 0;
+    }
+
+    @media (max-width: 900px) {
+        .registration-grid {
+            grid-template-columns: 1fr;
         }
-        .login-box-uam {
-            flex: 0 0 auto;
+
+        .email-field,
+        .response-code-field,
+        .submit-field,
+        .cancel-field {
+            grid-column: auto;
         }
-        .register-box-uam {
-            width: 760px;
-            max-width: 95vw;
-        }
-        html, body {
-            height: 100%;
-        }
-    </style>
+    }
+</style>
 {% endblock %}

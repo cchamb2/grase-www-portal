@@ -18,51 +18,66 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 class NetworkSettings extends AbstractType
 {
-    /**
-     * @param FormBuilderInterface $builder
-     * @param array                $options
-     */
     public function buildForm(FormBuilderInterface $builder, array $options)
     {
         $lanNicChoices = array_combine(array_keys($options['lan_nics']), array_keys($options['lan_nics']));
         $wanNicChoices = array_combine(array_keys($options['wan_nics']), array_keys($options['wan_nics']));
 
         $builder
-            ->add('lanIpAddress', TextType::class, [
-                'label' => 'grase.form.network-settings.lan-ip-address',
-            ])
-            ->add('lanNetworkMask', TextType::class, [
-                'label' => 'grase.form.network-settings.lan-netmask',
-            ])
-            ->add('lanNetworkInterface', ChoiceType::class, [
-                'label'   => 'grase.form.network-settings.lan-nic',
-                'choices' => $lanNicChoices,
-            ])
             ->add('wanNetworkInterface', ChoiceType::class, [
-                'label'   => 'grase.form.network-settings.wan-nic',
+                'label' => 'grase.form.network-settings.wan-nic',
                 'choices' => $wanNicChoices,
             ])
-            ->add('dnsServers', CollectionType::class, [
-                'entry_type'     => TextType::class,
-                'entry_options'  => ['label' => false, 'required' => false],
-                'label'          => 'grase.form.network-settings.dns-servers',
-                'allow_add'      => true,
-                'allow_delete'   => true,
-                'delete_empty'   => true,
-                'error_bubbling' => false,
+            ->add('lanNetworkInterface', ChoiceType::class, [
+                'label' => 'grase.form.network-settings.lan-nic',
+                'choices' => $lanNicChoices,
+            ])
+            ->add('wanIpAddress', TextType::class, [
+                'label' => 'WAN IP',
+            ])
+            ->add('lanIpAddress', TextType::class, [
+                'label' => 'LAN IP',
+            ])
+            ->add('wanNetworkMask', TextType::class, [
+                'label' => 'WAN Subnet',
+            ])
+            ->add('lanNetworkMask', TextType::class, [
+                'label' => 'LAN Subnet',
+            ])
+            ->add('wanGateway', TextType::class, [
+                'label' => 'Gateway',
+            ])
+            ->add('dnsServer1', TextType::class, [
+                'label' => 'DNS #1',
+            ])
+            ->add('dnsServer2', TextType::class, [
+                'label' => 'DNS #2',
+                'required' => false,
             ])
             ->add('bogusNxDomains', CollectionType::class, [
-                'entry_type'    => TextType::class,
+                'entry_type' => TextType::class,
                 'entry_options' => ['label' => false],
-                'label'         => 'grase.form.network-settings.bogus-nx-domains',
-                'allow_add'     => true,
-                'allow_delete'  => true,
-                'delete_empty'  => true,
+                'label' => 'grase.form.network-settings.bogus-nx-domains',
+                'allow_add' => true,
+                'allow_delete' => true,
+                'delete_empty' => true,
             ])
-            ->add('submit', SubmitType::class)
-            ;
+            ->add('submit', SubmitType::class, [
+                'label' => 'Submit',
+            ])
+            ->add('cancel', SubmitType::class, [
+                'label' => 'Cancel',
+                'validate' => false,
+            ]);
 
-        // Do some magic to ensure we accept both mask formats
+        $builder->get('wanNetworkMask')
+            ->addModelTransformer(new CallbackTransformer(
+                function ($value) {
+                    return $value;
+                },
+                \Closure::fromCallable([GraseUtil::class, 'transformSubnetMask'])
+            ));
+
         $builder->get('lanNetworkMask')
             ->addModelTransformer(new CallbackTransformer(
                 function ($value) {
@@ -72,16 +87,13 @@ class NetworkSettings extends AbstractType
             ));
     }
 
-    /**
-     * @param OptionsResolver $resolver
-     */
     public function configureOptions(OptionsResolver $resolver)
     {
         $resolver->setDefaults(
             [
                 'data_class' => NetworkSettingsData::class,
-                'lan_nics'   => [],
-                'wan_nics'   => [],
+                'lan_nics' => [],
+                'wan_nics' => [],
             ]
         );
     }

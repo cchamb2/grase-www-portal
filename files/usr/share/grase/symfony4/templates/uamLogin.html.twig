@@ -13,7 +13,6 @@
 
         <div class="uam-page-layout">
             <div class="login-box-uam">
-                <!-- Voucher Error messages (not found, expired, etc) will be displayed using this variable - do not remove -->
                 <div class="" id="errormessages" style="margin-top: 1em; max-width: 300px; text-align: center;"></div>
 
                 {% if freeLoginEnabled %}
@@ -22,7 +21,7 @@
 
                 <div class="card" id="loginform">
                     <div class="card-header">
-                        <h3 class="card-title text-center">{% trans %}Voucher Login{% endtrans %}</h3>
+                        <h3 class="card-title text-center">{% trans %}User Login{% endtrans %}</h3>
                     </div>
                     <div class="login-box-body card-body">
                         <form id="loginform_form">
@@ -31,28 +30,36 @@
                                 <span class="glyphicon glyphicon-envelope form-control-feedback"></span>
                             </div>
                             <div class="form-group has-feedback">
-                                <input type="password" class="form-control" placeholder="{% trans %}Password{% endtrans %}"  id="password" name="password" required/>
+                                <input type="password" class="form-control" placeholder="{% trans %}Password{% endtrans %}" id="password" name="password" required/>
                                 <span class="glyphicon glyphicon-lock form-control-feedback"></span>
                             </div>
-                            <button type="submit" class="btn btn-primary btn-block btn-flat" id="voucherLoginButton">{% trans %}Login{% endtrans %}</button>
-                        </form>
 
-                        <div class="uam-secondary-actions">
-                            {% if freeLoginEnabled %}
-                                <button type="button" class="btn btn-secondary btn-block btn-flat" id="freeLoginButton">
-                                    {% trans %}Free Login{% endtrans %}
+                            <div class="uam-action-grid">
+                                <button type="submit" class="btn btn-primary btn-flat uam-action-button" id="voucherLoginButton">
+                                    {% trans %}Login{% endtrans %}
                                 </button>
-                            {% endif %}
-                            <button type="button" class="btn btn-secondary btn-block btn-flat" id="passwordResetButton" disabled="disabled">
-                                {% trans %}Password Reset{% endtrans %}
-                            </button>
-                            <a class="btn btn-secondary btn-block btn-flat" href="{{ path('_grase_login') }}" id="adminLoginButton">
-                                {% trans %}Admin Login{% endtrans %}
-                            </a>
-                            <button type="button" class="btn btn-secondary btn-block btn-flat" id="registerButton" disabled="disabled">
-                                {% trans %}Register{% endtrans %}
-                            </button>
-                        </div>
+
+                                <a class="btn btn-info btn-flat uam-action-button" href="{{ path('grase_uam_forgot_password') }}" id="passwordResetButton">
+                                    {% trans %}Password Reset{% endtrans %}
+                                </a>
+
+                                <button type="button" class="btn btn-success btn-flat uam-action-button" id="registerButton">
+                                    {% trans %}Register{% endtrans %}
+                                </button>
+
+                                <button type="button" class="btn btn-warning btn-flat uam-action-button" id="userProfileButton" disabled="disabled">
+                                    {% trans %}User Profile{% endtrans %}
+                                </button>
+
+                                <button type="button" class="btn btn-danger btn-flat uam-action-button" id="subscribeButton">
+                                    {% trans %}Subscribe{% endtrans %}
+                                </button>
+
+                                <a class="btn btn-secondary btn-flat uam-action-button" href="{{ path('_grase_login') }}" id="adminLoginButton">
+                                    {% trans %}Admin Login{% endtrans %}
+                                </a>
+                            </div>
+                        </form>
                     </div>
                 </div>
 
@@ -102,6 +109,47 @@
                 window.graseRoutes = window.graseRoutes || {};
                 window.graseRoutes.uamLogin = '{{ path('grase_uam_login') }}';
                 window.graseRoutes.uamTosLogin = '{{ path('grase_uam_toslogin') }}';
+                window.graseRoutes.uamRegister = '{{ path('grase_uam_register') }}';
+                window.graseRoutes.userSubscribe = '{{ path('grase_user_subscribe', {username: '__USERNAME__'}) }}';
+
+                document.getElementById('registerButton').addEventListener('click', function () {
+                    var username = document.getElementById('username').value;
+                    var password = document.getElementById('password').value;
+
+                    if (!username || !password) {
+                        document.getElementById('errormessages').innerText = 'Enter a username and password before registering.';
+                        return;
+                    }
+
+                    window.location.href = window.graseRoutes.uamRegister
+                        + '?username=' + encodeURIComponent(username)
+                        + '&password=' + encodeURIComponent(password);
+                });
+
+                document.getElementById('subscribeButton').addEventListener('click', function () {
+                    var username = document.getElementById('username').value;
+                    var password = document.getElementById('password').value;
+
+                    if (!username || !password) {
+                        document.getElementById('errormessages').innerText = 'Enter your username and password before subscribing.';
+                        return;
+                    }
+
+                    var action = window.graseRoutes.userSubscribe.replace('__USERNAME__', encodeURIComponent(username));
+                    var form = document.createElement('form');
+
+                    form.method = 'POST';
+                    form.action = action;
+
+                    var passwordField = document.createElement('input');
+                    passwordField.type = 'hidden';
+                    passwordField.name = 'password';
+                    passwordField.value = password;
+
+                    form.appendChild(passwordField);
+                    document.body.appendChild(form);
+                    form.submit();
+                });
             </script>
         {% endblock %}
     </div>
@@ -120,6 +168,16 @@
         }
         html, body {
             height: 100%;
+        }
+        .uam-action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        .uam-action-button {
+            width: 100%;
+            white-space: normal;
         }
     </style>
 {% endblock %}

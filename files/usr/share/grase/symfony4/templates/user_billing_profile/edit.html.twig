@@ -1,0 +1,119 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Billing Profile{% endblock %}
+
+{% block body %}
+    <style>
+        .billing-profile-frame {
+            margin-left: 3rem;
+            max-width: 920px;
+        }
+
+        .billing-profile-form label {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .billing-row {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+            margin-bottom: 0.9rem;
+        }
+
+        .billing-field-address1 {
+            flex: 0 0 54%;
+        }
+
+        .billing-field-address2 {
+            flex: 0 0 31%;
+        }
+
+        .billing-field-city {
+            flex: 0 0 38%;
+        }
+
+        .billing-field-state {
+            flex: 0 0 22%;
+        }
+
+        .billing-field-zip {
+            flex: 0 0 20%;
+        }
+
+        .billing-field-country {
+            flex: 0 0 38%;
+        }
+
+        .billing-field-email {
+            flex: 0 0 47%;
+        }
+
+        @media (max-width: 900px) {
+            .billing-profile-frame {
+                margin-left: 1rem;
+            }
+
+            .billing-row {
+                display: block;
+            }
+        }
+    </style>
+
+    <div class="billing-profile-frame">
+        <h1>Billing Profile</h1>
+
+        <p>
+            User: <strong>{{ user.username }}</strong>
+        </p>
+
+        {% for label, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ label }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endfor %}
+
+        <div class="billing-profile-form">
+            {{ form_start(form) }}
+                <div class="billing-row">
+                    <div class="billing-field-address1">
+                        {{ form_row(form.addressLine1) }}
+                    </div>
+                    <div class="billing-field-address2">
+                        {{ form_row(form.addressLine2) }}
+                    </div>
+                </div>
+
+                <div class="billing-row">
+                    <div class="billing-field-city">
+                        {{ form_row(form.city) }}
+                    </div>
+                    <div class="billing-field-state">
+                        {{ form_row(form.stateRegion) }}
+                    </div>
+                    <div class="billing-field-zip">
+                        {{ form_row(form.postalCode) }}
+                    </div>
+                </div>
+
+                <div class="billing-row">
+                    <div class="billing-field-country">
+                        {{ form_row(form.country) }}
+                    </div>
+                    <div class="billing-field-email">
+                        {{ form_row(form.email) }}
+                    </div>
+                </div>
+
+                <p>
+                    {{ form_widget(form.save, {'attr': {'class': 'btn btn-primary'}}) }}
+                    <a class="btn btn-secondary" href="{{ path('grase_admin_user_subscription_checkout', {username: user.username}) }}">
+                        Cancel
+                    </a>
+                </p>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}

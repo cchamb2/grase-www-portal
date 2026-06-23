@@ -50,6 +50,8 @@ class SettingsSanity
         Setting::SELF_REGISTRATION_GOOGLE_REFRESH_TOKEN => '',
         Setting::SELF_REGISTRATION_EMAIL_SUBJECT => 'Your GRASE Hotspot verification code',
         Setting::SELF_REGISTRATION_EMAIL_BODY => "Your verification code is: {{ code }}",
+        Setting::PREMIUM_SQUARE_LOCATION_ID => '',
+        Setting::PREMIUM_AUTHORIZE_PUBLIC_CLIENT_KEY => '',
         'locationName' => 'Default',
         Setting::SUPPORT_CONTACT_NAME => 'Tim White',
         Setting::SUPPORT_CONTACT_LINK => 'https://grasehotspot.com/',

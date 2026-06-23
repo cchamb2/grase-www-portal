@@ -351,9 +351,22 @@ class GraseUtil
      */
     public static function transformSubnetMask($mask)
     {
-        if (strlen($mask) < 8 && is_numeric($mask) && $mask < 30 && $mask > 8) {
-            // We have an int CIDR hopefully
-            $mask = GraseUtil::CIDRtoMask($mask);
+        $mask = trim((string) $mask);
+
+        if ('' === $mask) {
+            return $mask;
+        }
+
+        if (false !== filter_var($mask, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+            return $mask;
+        }
+
+        if (ctype_digit($mask)) {
+            $cidr = (int) $mask;
+
+            if ($cidr >= 0 && $cidr <= 32) {
+                return GraseUtil::CIDRtoMask($cidr);
+            }
         }
 
         return $mask;
@@ -370,10 +383,23 @@ class GraseUtil
      */
     public static function CIDRtoMask($int)
     {
-        assert($int <= 32, 'CIDR Must be between 0 and 32');
-        assert($int > 0, 'CIDR Must be between 0 and 32');
+        if (!is_numeric($int)) {
+            return $int;
+        }
 
-        return long2ip(-1 << (32 - (int) $int));
+        $cidr = (int) $int;
+
+        if ($cidr < 0 || $cidr > 32) {
+            return $int;
+        }
+
+        if (0 === $cidr) {
+            return '0.0.0.0';
+        }
+
+        $mask = (0xffffffff << (32 - $cidr)) & 0xffffffff;
+
+        return long2ip($mask);
     }
 
     /**

@@ -7,6 +7,7 @@ use App\Entity\Radius\User;
 use App\Entity\Radius\UserRepository;
 use App\Entity\Setting;
 use App\Entity\UpdateUserData;
+use App\Entity\UserProfile;
 use App\Form\Radius\UserDeleteType;
 use App\Form\Radius\UserResetExpiryType;
 use App\Form\Radius\UserType;
@@ -34,13 +35,6 @@ class UserController extends AbstractController
     /** @var EntityManagerInterface */
     protected $entityManager;
 
-    /**
-     * UserController constructor.
-     *
-     * @param TranslatorInterface $translator
-     * @param SettingsUtils           $settingsUtils
-     * @param EntityManagerInterface   $entityManager
-     */
     public function __construct(TranslatorInterface $translator, SettingsUtils $settingsUtils, EntityManagerInterface $entityManager)
     {
         $this->translator = $translator;
@@ -48,13 +42,6 @@ class UserController extends AbstractController
         $this->entityManager = $entityManager;
     }
 
-    /**
-     * Display all users, filtered by group if a group is passed in
-     *
-     * @param string|null $group
-     *
-     * @return Response
-     */
     public function displayUsersAction($group = null)
     {
         /** @var UserRepository $userRepository */
@@ -78,35 +65,40 @@ class UserController extends AbstractController
         );
     }
 
-    /**
-     * Edit an existing user
-     *
-     * @param Request $request
-     * @param string  $id      Username of the user to edit
-     *
-     * @return RedirectResponse|Response
-     */
     public function editUserAction(Request $request, $id)
     {
         /** @var User $user */
         $user = $this->entityManager
-                     ->getRepository(User::class)
-                     ->find($id);
+            ->getRepository(User::class)
+            ->find($id);
 
         if (!$user) {
             throw $this->createNotFoundException();
         }
 
-        // @TODO Insert permissions check here for editing
-
         $updateUserData = UpdateUserData::fromUser($user);
 
-        $form = $this->createForm(UserType::class, $updateUserData);
+        /** @var UserProfile|null $userProfile */
+        $userProfile = $this->entityManager->getRepository(UserProfile::class)->find($user->getUsername());
+
+        $form = $this->createForm(UserType::class, $updateUserData, [
+            'profile_first_name' => $userProfile ? (string) $userProfile->getFirstName() : '',
+            'profile_last_name' => $userProfile ? (string) $userProfile->getLastName() : '',
+        ]);
 
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             $updateUserData->updateUser($user, $this->entityManager);
+
+            if ($userProfile) {
+                $userProfile->setFirstName(trim((string) $form->get('firstName')->getData()));
+                $userProfile->setLastName(trim((string) $form->get('lastName')->getData()));
+                $userProfile->setUpdatedAt(new \DateTimeImmutable());
+                $this->entityManager->persist($userProfile);
+                $this->entityManager->flush();
+            }
+
             $this->addFlash(
                 'success',
                 $this->translator->trans(
@@ -123,6 +115,7 @@ class UserController extends AbstractController
 
         if ($resetExpiryForm->isSubmitted() && $resetExpiryForm->isValid()) {
             $updateUserData->updateUser($user, $this->entityManager, false, true);
+
             $this->addFlash(
                 'success',
                 $this->translator->trans(
@@ -141,26 +134,17 @@ class UserController extends AbstractController
         return $this->render(
             'user_edit.html.twig',
             [
-                'user'                   => $user,
-                'user_form'              => $form->createView(),
+                'user' => $user,
+                'userProfile' => $userProfile,
+                'user_form' => $form->createView(),
                 'user_reset_expiry_form' => $resetExpiryForm->createView(),
-                'user_delete_form'       => $deleteUserForm->createView(),
+                'user_delete_form' => $deleteUserForm->createView(),
             ]
         );
     }
 
-    /**
-     * Delete a user
-     *
-     * @param Request $request
-     * @param User    $user
-     *
-     * @return RedirectResponse
-     */
     public function deleteUserAction(Request $request, User $user)
     {
-        // @TODO Insert permissions check here for deleting
-
         $updateUserData = new UpdateUserData();
 
         $deleteUserForm = $this->createForm(UserDeleteType::class, $updateUserData);
@@ -191,16 +175,8 @@ class UserController extends AbstractController
         return $this->redirectToRoute('grase_user_edit', ['id' => $user->getUsername()]);
     }
 
-    /**
-     * Create a new user
-     *
-     * @param Request $request
-     *
-     * @return RedirectResponse|Response
-     */
     public function createUserAction(Request $request)
     {
-        // @TODO Insert permissions check here for creating
         /** @var User $user */
         $user = new User();
 
@@ -211,12 +187,10 @@ class UserController extends AbstractController
 
         $form->handleRequest($request);
 
-        // TODO ensure we don't try and create an existing user. See newuser.php for our existing checks
-
         if ($form->isSubmitted() && $form->isValid()) {
-            // It's a new user, we need to set the username, we don't do this for editing though.
             $user->setUsername($newUserData->username);
             $newUserData->updateUser($user, $this->entityManager, true);
+
             $this->addFlash(
                 'success',
                 $this->translator->trans(
@@ -231,7 +205,8 @@ class UserController extends AbstractController
         return $this->render(
             'user_edit.html.twig',
             [
-                'user'      => $user,
+                'user' => $user,
+                'userProfile' => null,
                 'user_form' => $form->createView(),
             ]
         );

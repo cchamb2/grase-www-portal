@@ -1,0 +1,208 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Subscribe{% endblock %}
+
+{% block bodyclass %}hold-transition layout-footer-fixed uam-subscribe-page{% endblock %}
+
+{% block body %}
+<div style="border:3px solid red;padding:10px;margin:10px;background:#fff3f3">
+</div>
+
+<div class="wrapper uam-subscribe-wrapper">
+    <div class="uam-subscribe-container">
+        <div class="uam-brand">
+            <img src="{{ asset('build/images/grase_512.png') }}" height="100px"/><br/><a><b>Grase</b>Hotspot</a>
+        </div>
+
+        <div class="uam-page-layout">
+            <div class="subscribe-box-uam">
+                <div class="card" id="subscribeform">
+                    <div class="card-header">
+                        <h3 class="card-title text-center">Subscribe</h3>
+                    </div>
+
+                    <div class="card-body">
+                        {% for label, messages in app.flashes %}
+                            {% for message in messages %}
+                                <div class="alert alert-{{ label }}">
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        {% endfor %}
+
+                        {% if errors %}
+                            <div class="alert alert-danger">
+                                {% for error in errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <div class="subscribe-grid">
+                            <div class="subscribe-left">
+                                {% include 'subscribe/_gray_account.html.twig' %}
+                                {% include 'subscribe/_green_address.html.twig' %}
+                            </div>
+
+                            <div class="subscribe-right">
+                                {% if stage in ['purchase', 'payment'] %}
+                                    {% include 'subscribe/_magenta_purchase.html.twig' %}
+                                {% endif %}
+
+                                {% if stage == 'payment' %}
+                                    {% include 'subscribe/_orange_payment.html.twig' %}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="padding: 1rem">&nbsp;</div>
+
+        {% block footer %}{{ parent() }}{% endblock %}
+    </div>
+</div>
+{% endblock %}
+
+
+
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+    html,
+    body {
+        min-height: 100%;
+    }
+
+    .uam-subscribe-page {
+        background: #e9ecef;
+    }
+
+    .uam-subscribe-wrapper,
+    .uam-subscribe-container,
+    .uam-page-layout {
+        width: 100%;
+    }
+
+    .uam-page-layout {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+    }
+
+    .subscribe-box-uam {
+        width: 980px !important;
+        max-width: 96vw !important;
+    }
+
+    .subscribe-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(280px, 0.8fr);
+        gap: 1rem;
+        align-items: start;
+    }
+
+    .subscribe-left,
+    .subscribe-right {
+        min-width: 0;
+    }
+
+    .subscribe-panel {
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        background: #ffffff;
+    }
+
+    .subscribe-panel h4 {
+        margin-top: 0;
+    }
+
+    .subscribe-row {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 0.6rem;
+    }
+
+    .subscribe-field {
+        flex: 1 1 0;
+    }
+
+    .subscribe-field label {
+        display: block;
+        font-weight: bold;
+    }
+
+    .subscribe-field input,
+    .subscribe-field select {
+        width: 100%;
+    }
+
+    .subscribe-summary {
+        font-size: 1rem;
+        line-height: 1.6;
+    }
+
+    .subscribe-note {
+        font-size: 0.9rem;
+        color: #555;
+        margin-top: 0.4rem;
+    }
+
+    .subscribe-account-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.25rem 1rem;
+    }
+
+    .subscribe-total-box {
+        border-top: 1px solid #eee;
+        margin-top: 0.8rem;
+        padding-top: 0.8rem;
+    }
+
+    .subscribe-payment-box {
+        border: 1px dashed #bbb;
+        border-radius: 4px;
+        margin-top: 1rem;
+        padding: 0.8rem;
+        background: #fafafa;
+    }
+
+    .subscribe-payment-box h5 {
+        margin-top: 0;
+    }
+
+    .subscribe-actions {
+        display: flex;
+        gap: 0.6rem;
+        margin-top: 1rem;
+        align-items: center;
+    }
+
+    .main-footer {
+        margin-left: 0;
+        flex-shrink: 0;
+    }
+
+    @media (max-width: 900px) {
+        .subscribe-grid,
+        .subscribe-row {
+            display: block;
+        }
+
+        .subscribe-field {
+            margin-bottom: 0.6rem;
+        }
+    }
+</style>
+{% endblock %}
+
+
+
+
+

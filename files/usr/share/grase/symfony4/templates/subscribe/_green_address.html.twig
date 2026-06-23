@@ -1,0 +1,45 @@
+<section class="subscribe-panel subscribe-green">
+    <h4>Billing Address</h4>
+
+    <form method="post" action="{{ path('grase_user_subscribe', {username: user.username}) }}">
+        <input type="hidden" name="stage" value="address">
+        <input type="hidden" name="firstName" value="{{ addressData.firstName }}">
+        <input type="hidden" name="lastName" value="{{ addressData.lastName }}">
+        <input type="hidden" name="email" value="{{ addressData.email }}">
+
+        <div class="subscribe-row">
+            <div class="subscribe-field">
+                <label for="addressLine1">Address Line 1</label>
+                <input id="addressLine1" name="addressLine1" value="{{ addressData.addressLine1 }}">
+            </div>
+            <div class="subscribe-field">
+                <label for="addressLine2">Address Line 2</label>
+                <input id="addressLine2" name="addressLine2" value="{{ addressData.addressLine2 }}">
+            </div>
+        </div>
+
+        <div class="subscribe-row">
+            <div class="subscribe-field">
+                <label for="city">City</label>
+                <input id="city" name="city" value="{{ addressData.city }}">
+            </div>
+            <div class="subscribe-field">
+                <label for="stateRegion">State/Region</label>
+                <input id="stateRegion" name="stateRegion" value="{{ addressData.stateRegion }}">
+            </div>
+        </div>
+
+        <div class="subscribe-row">
+            <div class="subscribe-field">
+                <label for="postalCode">Postal Code</label>
+                <input id="postalCode" name="postalCode" value="{{ addressData.postalCode }}">
+            </div>
+            <div class="subscribe-field">
+                <label for="country">Country Code</label>
+                <input id="country" name="country" maxlength="2" value="{{ addressData.country }}" placeholder="US">
+            </div>
+        </div>
+
+        <button class="btn btn-primary" type="submit">Submit</button>
+    </form>
+</section>

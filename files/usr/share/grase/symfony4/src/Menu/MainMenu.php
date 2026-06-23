@@ -73,20 +73,18 @@ class MainMenu extends Menu
             ->setLabel('grase.menu.users.allusers')
             ->setRoute('grase_users')
             ->setExtra('label_icon', 'people')
-            ;
-        $this->buildUserGroupsItems($usersMenu);
-
+        ;
         $menu->addChild(new DefaultItem('nav_create_user', $menu->isEvent()), 6)
             ->setLabel('grase.menu.users.new')
             ->setRoute('grase_user_new')
             ->setExtra('label_icon', 'person_add')
-            ;
+        ;
 
         $menu->addChild(new DefaultItem('nav_create_tickets', $menu->isEvent()), 7)
             ->setLabel('Create Tickets')
             ->setRoute('grase_tickets_index')
             ->setExtra('label_icon', 'confirmation_number')
-            ;
+        ;
 
         $menu->addChild(new DefaultItem('nav_config_groups', $menu->isEvent()), 10)
             ->setLabel('grase.menu.groups')
@@ -95,6 +93,18 @@ class MainMenu extends Menu
             //->setChildAttr(['class' => 'nav-treeview'])
         ;
         //->setRoles(['ADMIN_SETTINGS_CONTACT'])
+
+        $menu->addChild(new DefaultItem('nav_config_self_registration_settings', $menu->isEvent()), 11)
+            ->setLabel('Self Registration')
+            ->setRoute('grase_settings_self_registration')
+            ->setExtra('label_icon', 'how_to_reg')
+        ;
+
+        $menu->addChild(new DefaultItem('nav_config_premium_pricing_settings', $menu->isEvent()), 12)
+            ->setLabel('Premium Pricing')
+            ->setRoute('grase_settings_premium_pricing')
+            ->setExtra('label_icon', 'payments')
+        ;
 
         $menu->addChild(new DefaultItem('nav_header_sessions', $menu->isEvent()), 15)
             ->setLabel('grase.menu.sessions.header')
@@ -148,45 +158,30 @@ class MainMenu extends Menu
         ;
 
         $menu->addChild(new DefaultItem('nav_admin_auditlog', $menu->isEvent()), 40)
-                             ->setLabel('grase.menu.admin.auditlog')
-                             ->setRoute('grase_auditlog')
-                             ->setExtra('label_icon', 'security')
-        ;
-
-        $menu->addChild(new DefaultItem('nav_logout', $menu->isEvent()), 100)
-            ->setLabel('grase.menu.logout')
-            ->setRoute('_grase_logout')
-            ->setExtra('label_icon', 'exit_to_app')
+            ->setLabel('grase.menu.admin.auditlog')
+            ->setRoute('grase_auditlog')
+            ->setExtra('label_icon', 'security')
         ;
 
         return $menu;
     }
 
     /**
-     * @param ItemInterface $usersMenu
+     * Build the user group list for the menu
      *
-     * @return ItemInterface
-     *
-     * Get all the groups and create a menu item for each group so we can easily just see users in that group
+     * @param $menu
      */
-    private function buildUserGroupsItems(ItemInterface $usersMenu)
+    protected function buildUserGroupsItems($menu)
     {
-        $groupRepo = $this->entityManager->getRepository(Group::class);
-        //$groups = $groupRepo->findAll();
-        $groups = $groupRepo->findBy([], ['name' => 'ASC']);
-        /** @var Group $group */
+        $groupRepository = $this->entityManager->getRepository(Group::class);
+        $groups = $groupRepository->findAll();
+
         foreach ($groups as $group) {
-            if (!$group->getUsergroups()->isEmpty()) {
-                $usersMenu->addChild(new DefaultItem('nav_config_users_' . $group->getId(), $usersMenu->isEvent()))
-                    ->setLabel($group->getName())
-                    ->setRoute('grase_users', ['group' => $group->getName()])
-                    ->setExtra('label_icon', 'people')
-                    ->setExtra('label_translate', false) // Don't try and translate the group names in the menu
-
-                ;
-            }
+            $menu->addChild(new DefaultItem('nav_config_users-group-'.$group->getId(), $menu->isEvent()))
+                ->setLabel($group->getName())
+                ->setRoute('grase_user_group', ['groupName' => $group->getName()])
+                ->setExtra('label_icon', 'group')
+            ;
         }
-
-        return $usersMenu;
     }
 }

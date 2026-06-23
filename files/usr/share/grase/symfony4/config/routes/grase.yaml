@@ -73,6 +73,16 @@ grase_uam_toslogin:
     defaults:
         _controller: App\Controller\UamController::tosLoginAction
 
+grase_uam_register:
+    path: /uam/register
+    defaults:
+        _controller: App\Controller\UamController::registerAction
+
+grase_uam_forgot_password:
+    path: /uam/forgot-password
+    defaults:
+        _controller: App\Controller\UamController::forgotPasswordAction
+
 #grase_security:
 #    resource: "@App/Controller/SecurityController.php"
 #    type:     annotation

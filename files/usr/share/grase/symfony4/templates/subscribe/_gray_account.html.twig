@@ -1,0 +1,22 @@
+<section class="subscribe-panel subscribe-gray">
+    <h4>Account</h4>
+
+    <div class="subscribe-account-grid">
+        <div><strong>Username:</strong> {{ user.username }}</div>
+        {% if addressData.email %}
+            <div><strong>Email:</strong> {{ addressData.email }}</div>
+        {% endif %}
+
+        {% if addressData.firstName %}
+            <div><strong>First Name:</strong> {{ addressData.firstName }}</div>
+        {% endif %}
+
+        {% if addressData.lastName %}
+            <div><strong>Last Name:</strong> {{ addressData.lastName }}</div>
+        {% endif %}
+    </div>
+
+    {% if addressData.email %}
+        <div class="subscribe-note">Receipts and account messages will be sent to this email address.</div>
+    {% endif %}
+</section>

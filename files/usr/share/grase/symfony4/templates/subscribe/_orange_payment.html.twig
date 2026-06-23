@@ -1,0 +1,55 @@
+<section class="subscribe-panel subscribe-orange">
+    <h4>Confirm Purchase</h4>
+
+    <form id="subscribe-payment-form" method="post" action="{{ path('grase_user_subscribe', {username: user.username}) }}">
+        <input type="hidden" name="stage" value="payment">
+        <input type="hidden" name="timeHoursPerDay" value="{{ purchaseData.timeHoursPerDay }}">
+        <input type="hidden" name="bandwidthMb" value="{{ purchaseData.bandwidthMb }}">
+        <input type="hidden" name="displayCurrency" value="{{ purchaseData.displayCurrency }}">
+
+        {% if pricingResult %}
+            <div class="subscribe-summary subscribe-total-box">
+                <div><strong>Access Time:</strong> {{ pricingResult.timeHoursPerDay }} hours/day</div>
+                <div><strong>Bandwidth:</strong> {{ bandwidthOptions[pricingResult.bandwidthMb] is defined ? bandwidthOptions[pricingResult.bandwidthMb] : pricingResult.bandwidthMb ~ ' MB' }}</div>
+                {% if pricingResult.discountPercent > 0 %}
+                    <div><strong>Combined Discount:</strong> {{ pricingResult.discountPercent }}%</div>
+                {% endif %}
+                <div>
+                    <strong>Total:</strong>
+                    {{ currencyEstimator.format(pricingResult.displayAmount, pricingResult.displayCurrency) }}
+                    {{ pricingResult.displayCurrency }}
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="subscribe-payment-box">
+            <h5>Payment Information</h5>
+
+            {% if paymentVendor == 'square' %}
+                {% include 'subscribe/payment/_square.html.twig' %}
+            {% elseif paymentVendor == 'stripe' %}
+                {% include 'subscribe/payment/_stripe.html.twig' %}
+            {% elseif paymentVendor == 'paypal' %}
+                {% include 'subscribe/payment/_paypal.html.twig' %}
+            {% elseif paymentVendor == 'authorize_net' %}
+                {% include 'subscribe/payment/_authorize_net.html.twig' %}
+            {% else %}
+                <p class="subscribe-note">
+                    Test Success completes this step without card entry.
+                </p>
+            {% endif %}
+        </div>
+
+        <p>
+            <label>
+                <input type="checkbox" name="confirmed" value="1">
+                I confirm this purchase.
+            </label>
+        </p>
+
+        <div class="subscribe-actions">
+            <button id="payment-submit-button" class="btn btn-primary" type="submit">Submit Payment</button>
+            <a class="btn btn-secondary" href="{{ path('grase_uam_login') }}">Cancel</a>
+        </div>
+    </form>
+</section>

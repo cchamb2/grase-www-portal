@@ -72,6 +72,7 @@ class GraseCronRunnerCommand extends Command
         $commands = [
             'Activate Expiry After First Login' => 'grase:cron:activateExpireAfterLogin',
             'Clear Stale Sessions'              => 'grase:cron:clearStaleSessions',
+            'Clear Expired Self Registrations'  => 'grase:cron:clearExpiredSelfRegistrations',
             'Delete Expired Users'              => 'grase:cron:deleteExpiredUsers',
             'Clear old postAuth rows'           => 'grase:cron:clearOldPostAuth',
             'Condense previous months radAcct'  => 'grase:cron:condensePreviousMonthsAccounting',

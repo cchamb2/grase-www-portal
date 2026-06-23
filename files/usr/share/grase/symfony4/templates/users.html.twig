@@ -27,8 +27,14 @@
                 <td>
                     {{ user.username }}
                     <span class="float-right">
-                        <a href="{{ path('grase_user_edit', {id: user.username}) }}">
+                        <a href="{{ path('grase_user_edit', {id: user.username}) }}" title="{% trans %}Edit User{% endtrans %}">
                             <i class="fas fa-user-edit"></i>
+                        </a>
+                        <a href="{{ path('grase_admin_user_billing_profile_edit', {username: user.username}) }}" title="{% trans %}Billing Profile{% endtrans %}">
+                            <i class="fas fa-file-invoice-dollar"></i>
+                        </a>
+                        <a href="{{ path('grase_admin_user_subscription_checkout', {username: user.username}) }}" title="{% trans %}Subscriptions{% endtrans %}">
+                            <i class="fas fa-credit-card"></i>
                         </a>
                         <a data-toggle="popover"
                            tabindex="0"

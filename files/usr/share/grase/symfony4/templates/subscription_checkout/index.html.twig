@@ -1,0 +1,265 @@
+{% extends "layout.html.twig" %}
+
+{% block page_title %}
+    {% trans %}Subscriptions{% endtrans %}
+{% endblock page_title %}
+
+{% block content %}
+    <style>
+        .subscription-summary-table {
+            width: auto;
+            min-width: 360px;
+            max-width: 520px;
+        }
+
+        .subscription-summary-table th {
+            width: 140px;
+            white-space: nowrap;
+        }
+
+        .billing-profile-text {
+            font-size: 1.1rem;
+            line-height: 1.45;
+        }
+
+        .premium-purchase-form {
+            max-width: 760px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .premium-purchase-row {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-end;
+        }
+
+        .premium-purchase-field {
+            flex: 0 0 32%;
+        }
+
+        .subscription-two-column {
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+            margin-top: 1rem;
+        }
+
+        .subscription-two-column > section {
+            flex: 1 1 0;
+        }
+
+        .subscription-two-column .queued-section {
+            max-width: 48%;
+        }
+
+        .subscription-two-column table {
+            margin-bottom: 0.75rem;
+        }
+
+        @media (max-width: 900px) {
+            .premium-purchase-row,
+            .subscription-two-column {
+                display: block;
+            }
+
+            .premium-purchase-field,
+            .subscription-two-column .queued-section {
+                max-width: none;
+                margin-bottom: 0.75rem;
+            }
+        }
+    </style>
+
+    <h3>{% trans %}Subscriptions{% endtrans %}</h3>
+
+    <p>
+        User: <strong>{{ user.username }}</strong>
+    </p>
+
+    <p>
+        <a class="btn btn-secondary" href="{{ path('grase_admin_user_billing_profile_edit', {username: user.username}) }}">
+            {% trans %}Billing Profile{% endtrans %}
+        </a>
+        <a class="btn btn-secondary" href="{{ path('grase_user_edit', {id: user.username}) }}">
+            {% trans %}Edit User{% endtrans %}
+        </a>
+    </p>
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <h4>{% trans %}Current Account{% endtrans %}</h4>
+
+    <table class="table table-bordered subscription-summary-table">
+        <tbody>
+            <tr>
+                <th>{% trans %}Time limit{% endtrans %}</th>
+                <td>{{ user.timeLimit }}</td>
+            </tr>
+            <tr>
+                <th>{% trans %}Data limit{% endtrans %}</th>
+                <td>{{ user.dataLimit|format_bytes }}</td>
+            </tr>
+            <tr>
+                <th>{% trans %}Expiry{% endtrans %}</th>
+                <td>
+                    {% if user.expiry %}
+                        {{ user.expiry|localizeddate('medium', 'short') }}
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h4>{% trans %}Billing Profile{% endtrans %}</h4>
+
+    {% if billingProfile %}
+        <p class="billing-profile-text">
+            {{ billingProfile.addressLine1 ?: '' }}
+            {% if billingProfile.addressLine2 %}{{ billingProfile.addressLine2 }}{% endif %}
+            {% if billingProfile.city %}{{ billingProfile.city }}{% endif %}
+            {% if billingProfile.stateRegion %}{{ billingProfile.stateRegion }}{% endif %}
+            {% if billingProfile.postalCode %}{{ billingProfile.postalCode }}{% endif %}
+            {% if billingProfile.country %}{{ billingProfile.country }}{% endif %}
+            {% if userProfile %}
+                <br>
+                {{ userProfile.email }}
+            {% endif %}
+        </p>
+    {% else %}
+        <p class="billing-profile-text">
+            {% trans %}No billing profile has been saved for this user yet.{% endtrans %}
+            {% if userProfile %}
+                <br>
+                {{ userProfile.email }}
+            {% endif %}
+        </p>
+    {% endif %}
+
+    <h4>{% trans %}Purchase Premium Access{% endtrans %}</h4>
+
+    <form class="premium-purchase-form" method="post" action="{{ path('grase_admin_user_subscription_manual_purchase', {username: user.username}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('manual_subscription_purchase_' ~ user.username) }}">
+
+        <div class="premium-purchase-row">
+            <div class="form-group premium-purchase-field">
+                <label for="timeSeconds">{% trans %}Time Allowance{% endtrans %}</label>
+                <select class="form-control" id="timeSeconds" name="timeSeconds">
+                    {% for option in timeOptions %}
+                        <option value="{{ option.seconds }}">{{ option.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group premium-purchase-field">
+                <label for="dataMebibytes">{% trans %}Bandwidth Allowance{% endtrans %}</label>
+                <select class="form-control" id="dataMebibytes" name="dataMebibytes">
+                    {% for option in bandwidthOptions %}
+                        <option value="{{ option.mebibytes }}">{{ option.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group premium-purchase-field">
+                <button class="btn btn-primary" id="premiumPurchaseSubmit" type="submit" disabled>{% trans %}Submit{% endtrans %}</button>
+            </div>
+        </div>
+
+        <p class="text-muted">
+            {% trans %}Select time, bandwidth, or both.{% endtrans %}
+        </p>
+    </form>
+
+    <div class="subscription-two-column">
+        <section class="active-section">
+            <h4>{% trans %}Most Recent Active Purchase{% endtrans %}</h4>
+
+            {% if activePurchase %}
+                <table class="table table-bordered subscription-summary-table">
+                    <tbody>
+                        <tr>
+                            <th>{% trans %}ID{% endtrans %}</th>
+                            <td>#{{ activePurchase.id }}</td>
+                        </tr>
+                        <tr>
+                            <th>{% trans %}Purchase{% endtrans %}</th>
+                            <td>{{ activePurchase.planCode }}</td>
+                        </tr>
+                        <tr>
+                            <th>{% trans %}Started{% endtrans %}</th>
+                            <td>{{ activePurchase.startsAt ? activePurchase.startsAt|localizeddate('medium', 'short') : '—' }}</td>
+                        </tr>
+                        <tr>
+                            <th>{% trans %}Expires{% endtrans %}</th>
+                            <td>{{ activePurchase.endsAt ? activePurchase.endsAt|localizeddate('medium', 'short') : '—' }}</td>
+                        </tr>
+                        {% if activePurchase.notes %}
+                            <tr>
+                                <th>{% trans %}Notes{% endtrans %}</th>
+                                <td>{{ activePurchase.notes }}</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>{% trans %}No active purchases have been recorded for this user.{% endtrans %}</p>
+            {% endif %}
+        </section>
+
+        <section class="queued-section">
+            <h4>{% trans %}Queued Purchases{% endtrans %}</h4>
+
+            {% if queuedPurchases %}
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>{% trans %}ID{% endtrans %}</th>
+                            <th>{% trans %}Purchase{% endtrans %}</th>
+                            <th>{% trans %}Created{% endtrans %}</th>
+                            <th>{% trans %}Notes{% endtrans %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for purchase in queuedPurchases %}
+                        <tr>
+                            <td>{{ purchase.id }}</td>
+                            <td>{{ purchase.planCode }}</td>
+                            <td>{{ purchase.createdAt|localizeddate('medium', 'short') }}</td>
+                            <td>{{ purchase.notes }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>{% trans %}No queued purchases.{% endtrans %}</p>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}
+
+{% block javascripts_inline %}
+    <script>
+        function pageJs($) {
+            function updatePremiumPurchaseSubmit() {
+                var timeSeconds = parseInt($('#timeSeconds').val(), 10) || 0;
+                var dataMebibytes = parseInt($('#dataMebibytes').val(), 10) || 0;
+                var hasPurchaseValue = timeSeconds > 0 || dataMebibytes > 0;
+
+                $('#premiumPurchaseSubmit').prop('disabled', !hasPurchaseValue);
+            }
+
+            $('#timeSeconds, #dataMebibytes').change(updatePremiumPurchaseSubmit);
+            updatePremiumPurchaseSubmit();
+        };
+    </script>
+{% endblock %}

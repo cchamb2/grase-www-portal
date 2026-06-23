@@ -29,6 +29,27 @@ class Setting
 
     public const MB_OPTIONS = 'mbOptions';
     public const TIME_OPTIONS = 'timeOptions';
+    public const PREMIUM_PRICE_PER_HOUR = 'premPriceHour';
+    public const PREMIUM_PRICE_PER_MB = 'premPriceMb';
+    public const PREMIUM_LOCATION_CURRENCY = 'premLocationCurr';
+    public const PREMIUM_DISCOUNT_BOTH = 'premDiscountBoth';
+    public const PREMIUM_FREE_DAILY_HOURS = 'premFreeHours';
+    public const PREMIUM_FREE_BANDWIDTH_MB = 'premFreeMb';
+    public const PREMIUM_PAYMENT_VENDOR = 'premPayVendor';
+    public const PREMIUM_STRIPE_PUBLIC_KEY = 'premStripePubKey';
+    public const PREMIUM_STRIPE_SECRET_KEY = 'premStripeSecret';
+    public const PREMIUM_STRIPE_WEBHOOK_SECRET = 'premStripeWebhook';
+    public const PREMIUM_PAYPAL_CLIENT_ID = 'premPaypalClient';
+    public const PREMIUM_PAYPAL_SECRET = 'premPaypalSecret';
+    public const PREMIUM_SQUARE_APP_ID = 'premSquareAppId';
+    public const PREMIUM_SQUARE_ACCESS_TOKEN = 'premSquareToken';
+    public const PREMIUM_SQUARE_LOCATION_ID = 'premSquareLocationId';
+    public const PREMIUM_AUTHORIZE_LOGIN_ID = 'premAuthNetLogin';
+    public const PREMIUM_AUTHORIZE_TRANSACTION_KEY = 'premAuthNetTrans';
+    public const PREMIUM_AUTHORIZE_SIGNATURE_KEY = 'premAuthNetSig';
+    public const PREMIUM_AUTHORIZE_PUBLIC_CLIENT_KEY = 'premAuthNetPublicKey';
+    public const PREMIUM_AUTHORIZE_SANDBOX = 'premAuthNetSandbox';
+    public const PREMIUM_MANUAL_PAY_INSTRUCTIONS = 'premManualPay';
 
     public const PASSWORD_LENGTH = 'passwordLength';
     public const USERNAME_LENGTH = 'usernameLength';
@@ -59,8 +80,11 @@ class Setting
     public const NETWORK_LAN_IP = 'networkLanIP';
     public const NETWORK_LAN_MASK = 'networkLanMask';
     public const NETWORK_WAN_INTERFACE = 'networkWanInterface';
+    public const NETWORK_WAN_IP = 'networkWanIP';
+    public const NETWORK_WAN_MASK = 'networkWanMask';
+    public const NETWORK_WAN_GATEWAY = 'networkWanGateway';
     public const NETWORK_DNS_SERVERS = 'networkDNSServers';
-    public const NETWORK_BOGUS_NX = 'networkBogusNX'; // IP addresses that are bogus NX records, so should be converted to a NX record
+    public const NETWORK_BOGUS_NX = 'networkBogusNX';
 
     public const FIRST_RUN_WIZARD_VERSION = 'firstRunWizard';
 
@@ -87,6 +111,9 @@ class Setting
         self::WEBSITE_LINK,
         self::WEBSITE_NAME,
         self::NETWORK_WAN_INTERFACE,
+        self::NETWORK_WAN_IP,
+        self::NETWORK_WAN_MASK,
+        self::NETWORK_WAN_GATEWAY,
         self::NETWORK_LAN_INTERFACE,
         self::NETWORK_LAN_IP,
         self::NETWORK_LAN_MASK,
@@ -105,69 +132,41 @@ class Setting
         self::TIME_OPTIONS,
     ];
 
-    /**
-     * Setting constructor.
-     *
-     * @param string $name
-     */
     public function __construct($name)
     {
         $this->setName($name);
     }
 
-    /**
-     * @return string
-     */
     public function getName()
     {
         return $this->name;
     }
 
-    /**
-     * @param string $name
-     */
     public function setName($name)
     {
         $this->name = $name;
     }
 
-    /**
-     * @return mixed
-     */
     public function getValue()
     {
         return json_decode($this->getRawValue());
     }
 
-    /**
-     * @param mixed $value
-     */
     public function setValue($value)
     {
         $this->setRawValue(json_encode($value));
     }
 
-    /**
-     * @return string
-     */
     public function getRawValue()
     {
         return $this->value;
     }
 
-    /**
-     * @param string $value
-     */
     public function setRawValue($value)
     {
         $this->value = $value;
     }
 
-    /**
-     * Define a validator for value's so they'll always be proper JSON going forward
-     *
-     * @param ClassMetadata $metadata
-     */
     public static function loadValidatorMetadata(ClassMetadata $metadata)
     {
         $metadata->addPropertyConstraint('value', new Json());

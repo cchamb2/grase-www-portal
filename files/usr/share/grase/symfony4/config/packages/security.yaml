@@ -39,6 +39,9 @@ security:
         - { path: ^/login$, roles: PUBLIC_ACCESS }
         - { path: ^/uam$, roles: PUBLIC_ACCESS }
         - { path: ^/uam/toslogin$, roles: PUBLIC_ACCESS }
+        - { path: ^/uam/register$, roles: PUBLIC_ACCESS }
+        - { path: ^/uam/forgot-password$, roles: PUBLIC_ACCESS }
+        - { path: ^/subscribe, roles: PUBLIC_ACCESS }
         - { path: ^/groups, roles: ROLE_ADMIN }
         - { path: ^/$, roles: ROLE_USER }
         - { path: ^/, roles: ROLE_SUPERADMIN }

@@ -9,62 +9,160 @@
 {% endblock page_subtitle %}
 
 {% block content %}
-    <h3>{% trans %}Edit User{% endtrans %}</h3>
+    <style>
+        .user-edit-layout {
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+        }
 
-    {{ form_start(user_form) }}
+        .user-edit-main {
+            flex: 1 1 auto;
+            max-width: 760px;
+        }
 
-    <div class="my-custom-class-for-errors">
-        {{ form_errors(user_form) }}
+        .user-edit-side {
+            flex: 0 0 340px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 1rem;
+        }
+
+        .user-edit-row {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+            margin-bottom: 0.8rem;
+        }
+
+        .user-edit-half {
+            flex: 0 0 48%;
+        }
+
+        .user-edit-line {
+            max-width: 720px;
+            margin-bottom: 0.8rem;
+        }
+
+        .user-edit-danger {
+            margin-top: 1.25rem;
+        }
+
+        @media (max-width: 1100px) {
+            .user-edit-layout {
+                display: block;
+            }
+
+            .user-edit-side {
+                max-width: 420px;
+                margin-top: 1.5rem;
+            }
+        }
+    </style>
+
+    <div class="user-edit-layout">
+        <section class="user-edit-main">
+            <h3>{% trans %}Edit User{% endtrans %}</h3>
+
+            <p>
+                <a class="btn btn-secondary" href="{{ path('grase_admin_user_billing_profile_edit', {username: user.username}) }}">
+                    {% trans %}Billing Profile{% endtrans %}
+                </a>
+                <a class="btn btn-secondary" href="{{ path('grase_admin_user_subscription_checkout', {username: user.username}) }}">
+                    {% trans %}Subscriptions{% endtrans %}
+                </a>
+            </p>
+
+            {{ form_start(user_form) }}
+
+            <div class="my-custom-class-for-errors">
+                {{ form_errors(user_form) }}
+            </div>
+
+            <div class="user-edit-row">
+                <div class="user-edit-half">
+                    {{ form_row(user_form.username) }}
+                </div>
+                <div class="user-edit-half">
+                    <div class="form-group">
+                        {{ form_label(user_form.password) }}
+                        <div class="input-group">
+                            {{ form_widget(user_form.password) }}
+                            <span class="input-group-append">
+                                <button type="button" class="btn btn-dark" id="generatePasswordButton">
+                                    <i class="material-icons small">refresh</i> {% trans %}Generate{% endtrans %}
+                                </button>
+                            </span>
+                        </div>
+                        {{ form_help(user_form.password) }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="user-edit-row">
+                <div class="user-edit-half">
+                    {{ form_row(user_form.firstName) }}
+                </div>
+                <div class="user-edit-half">
+                    {{ form_row(user_form.lastName) }}
+                </div>
+            </div>
+
+            <div class="user-edit-row">
+                <div class="user-edit-half">
+                    {{ form_row(user_form.primaryGroup) }}
+                </div>
+            </div>
+
+            <div class="user-edit-line">
+                {{ form_row(user_form.dataLimit) }}
+            </div>
+
+            <div class="user-edit-line">
+                {{ form_row(user_form.timeLimit) }}
+            </div>
+
+            <div class="user-edit-line">
+                {{ form_row(user_form.lockMessage) }}
+            </div>
+
+            <p>
+                {{ form_widget(user_form.save, {'label': 'Submit', 'attr': {'class': 'btn btn-primary'}}) }}
+                <a class="btn btn-secondary" href="javascript:history.back()">Cancel</a>
+            </p>
+
+            {{ form_rest(user_form) }}
+            {{ form_end(user_form) }}
+        </section>
+
+        {% if user_reset_expiry_form is defined %}
+            <aside class="user-edit-side">
+                <h4>Account Expiration &amp; Deletion</h4>
+
+                {{ form_start(user_reset_expiry_form) }}
+
+                <div class="my-custom-class-for-errors">
+                    {{ form_errors(user_reset_expiry_form) }}
+                </div>
+
+                <div class="form-group">
+                    <label>{% trans %}grase.form.user.expireAfter.label{% endtrans %}</label>
+                    <input class="form-control" disabled="disabled"
+                           value="{% if user.expireAfter %}{{ user.expireAfter }}{% else %}{% trans %}grase.form.user.expireAfter.none{% endtrans %}{% endif %}">
+                </div>
+
+                {{ form_row(user_reset_expiry_form.expiry) }}
+                {{ form_rest(user_reset_expiry_form) }}
+                {{ form_end(user_reset_expiry_form) }}
+
+                <div class="user-edit-danger">
+                    <h4>{% trans %}grase.form.user.delete.label{% endtrans %}</h4>
+                    <p>{% trans %}grase.form.user.delete.warning{% endtrans %}</p>
+                    {{ form(user_delete_form) }}
+                </div>
+            </aside>
+        {% endif %}
     </div>
-
-    {{ form_row(user_form.username) }}
-
-    <div class="form-group">
-        {{ form_label(user_form.password) }}
-        <div class="input-group">
-            {{ form_widget(user_form.password) }}
-            <span class="input-group-append">
-                <button type="button" class="btn btn-dark" id="generatePasswordButton">
-                    <i class="material-icons small">refresh</i> {% trans %}Generate{% endtrans %}
-                </button>
-            </span>
-        </div>
-        {{ form_help(user_form.password) }}
-    </div>
-
-    {{ form_row(user_form.comment) }}
-    {{ form_row(user_form.primaryGroup) }}
-    {{ form_row(user_form.dataLimit) }}
-    {{ form_row(user_form.timeLimit) }}
-    {{ form_row(user_form.lockMessage) }}
-    {{ form_row(user_form.save) }}
-
-    {{ form_rest(user_form) }}
-    {{ form_end(user_form) }}
-
-    {% if user_reset_expiry_form is defined %}
-        <h3>{% trans %}grase.form.user.expireAfter.label{% endtrans %}</h3>
-
-        {{ form_start(user_reset_expiry_form) }}
-
-        <div class="my-custom-class-for-errors">
-            {{ form_errors(user_reset_expiry_form) }}
-        </div>
-
-        <div class="form-group">
-            <label>{% trans %}grase.form.user.expireAfter.label{% endtrans %}</label>
-            <input class="form-control" disabled="disabled"
-                   value="{% if user.expireAfter %}{{ user.expireAfter }}{% else %}{% trans %}grase.form.user.expireAfter.none{% endtrans %}{% endif %}">
-        </div>
-
-        {{ form_row(user_reset_expiry_form.expiry) }}
-        {{ form_rest(user_reset_expiry_form) }}
-        {{ form_end(user_reset_expiry_form) }}
-
-        <h3>{% trans %}grase.form.user.delete.label{% endtrans %}</h3>
-        <p>{% trans %}grase.form.user.delete.warning{% endtrans %}</p>
-        {{ form(user_delete_form) }}
-    {% endif %}
 {% endblock %}
 
 {% block javascripts_inline %}
